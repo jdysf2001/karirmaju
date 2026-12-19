@@ -1,0 +1,324 @@
+1
+00:00:01,113 --> 00:00:02,810
+Selamat datang di KarirMaju,
+
+2
+00:00:02,850 --> 00:00:05,648
+portal informasi lowongan kerja bagi lulusan baru D3 dan
+
+3
+00:00:05,688 --> 00:00:08,835
+S1, yang dirancang untuk membantu Anda menemukan pekerjaan
+
+4
+00:00:08,875 --> 00:00:10,450
+yang sesuai dengan jurusan.
+
+5
+00:00:12,013 --> 00:00:13,798
+Menurut Badan Pusat Statistik,
+
+6
+00:00:13,838 --> 00:00:16,685
+tingkat pengangguran terbuka Indonesia pada Agustus 2025
+
+7
+00:00:16,725 --> 00:00:18,988
+mencapai 4,85%.
+
+8
+00:00:19,575 --> 00:00:22,788
+Bagi lulusan baru, tantangannya semakin terasa.
+
+9
+00:00:23,388 --> 00:00:25,698
+Informasi lowongan tersebar di banyak tempat,
+
+10
+00:00:25,738 --> 00:00:28,185
+syarat jurusan dan IPK sering tidak jelas,
+
+11
+00:00:28,225 --> 00:00:30,300
+dan status lamaran sulit dipantau.
+
+12
+00:00:30,888 --> 00:00:33,663
+KarirMaju hadir untuk menjawab masalah tersebut.
+
+13
+00:00:34,263 --> 00:00:36,560
+Lowongan dari perusahaan terverifikasi dihimpun dalam
+
+14
+00:00:36,600 --> 00:00:39,797
+satu tempat, syaratnya ditampilkan secara terstruktur,
+
+15
+00:00:39,837 --> 00:00:42,385
+dan lamaran dapat dikirim serta dipantau langsung di dalam
+
+16
+00:00:42,425 --> 00:00:43,288
+website.
+
+17
+00:00:43,888 --> 00:00:46,273
+Platform ini mendukung SDG 8,
+
+18
+00:00:46,312 --> 00:00:48,962
+yaitu pekerjaan layak dan pertumbuhan ekonomi.
+
+19
+00:00:50,500 --> 00:00:53,400
+Mari kita lihat website KarirMaju secara langsung.
+
+20
+00:00:54,000 --> 00:00:56,947
+Halaman utama menampilkan ajakan untuk mencari lowongan,
+
+21
+00:00:56,987 --> 00:01:00,000
+ringkasan jumlah lowongan, dan lowongan pilihan.
+
+22
+00:01:00,587 --> 00:01:03,900
+Di bawahnya terdapat daftar perusahaan yang sedang merekrut.
+
+23
+00:01:04,500 --> 00:01:07,272
+Pada bagian lowongan, pengguna dapat mencari dengan kata
+
+24
+00:01:07,312 --> 00:01:10,172
+kunci, serta menyaring berdasarkan lokasi,
+
+25
+00:01:10,213 --> 00:01:12,285
+jurusan, tingkat pengalaman,
+
+26
+00:01:12,325 --> 00:01:13,550
+dan kategori.
+
+27
+00:01:14,150 --> 00:01:16,375
+Setiap kartu lowongan menampilkan gaji,
+
+28
+00:01:16,425 --> 00:01:19,300
+IPK minimal, dan jurusan yang diterima.
+
+29
+00:01:19,900 --> 00:01:22,647
+Ketika kartu diklik, detail lowongan muncul dengan tab
+
+30
+00:01:22,688 --> 00:01:25,460
+deskripsi, persyaratan, skill,
+
+31
+00:01:25,500 --> 00:01:26,612
+dan benefit.
+
+32
+00:01:27,200 --> 00:01:30,238
+Website juga menyediakan tips karier dan tanya jawab.
+
+33
+00:01:30,838 --> 00:01:33,910
+Untuk melamar, pengguna masuk melalui halaman login,
+
+34
+00:01:33,950 --> 00:01:36,360
+atau mendaftar akun baru sebagai pencari kerja maupun
+
+35
+00:01:36,400 --> 00:01:37,438
+perusahaan.
+
+36
+00:01:39,212 --> 00:01:42,160
+Dari sisi teknis, KarirMaju dibangun sebagai aplikasi
+
+37
+00:01:42,200 --> 00:01:43,938
+web tanpa server sendiri.
+
+38
+00:01:44,537 --> 00:01:48,060
+Pada lapisan presentasi, antarmuka dibuat dengan HTML,
+
+39
+00:01:48,100 --> 00:01:51,872
+CSS, dan JavaScript, lalu dilayani melalui Firebase Hosting
+
+40
+00:01:51,912 --> 00:01:53,760
+dengan koneksi HTTPS.
+
+41
+00:01:53,800 --> 00:01:56,075
+Lapisan aplikasi berjalan di browser.
+
+42
+00:01:56,675 --> 00:01:59,735
+Satu modul data mengatur proses bisnis seperti pencarian,
+
+43
+00:01:59,775 --> 00:02:03,772
+lamaran, dan moderasi, serta memanggil Firebase Authentication
+
+44
+00:02:03,812 --> 00:02:04,862
+untuk login.
+
+45
+00:02:05,462 --> 00:02:07,997
+Data disimpan di Cloud Firestore dan diperbarui secara
+
+46
+00:02:08,037 --> 00:02:10,998
+realtime, sementara setiap baca dan tulis diperiksa oleh
+
+47
+00:02:11,037 --> 00:02:13,412
+Security Rules berdasarkan peran pengguna.
+
+48
+00:02:14,012 --> 00:02:16,260
+Layanan eksternal yang digunakan hanyalah Google Fonts
+
+49
+00:02:16,300 --> 00:02:20,650
+untuk tipografi, dan CDN Firebase untuk memuat SDK.
+
+50
+00:02:22,213 --> 00:02:25,260
+Interaksi pengguna digambarkan melalui use case diagram,
+
+51
+00:02:25,300 --> 00:02:26,675
+dengan empat aktor.
+
+52
+00:02:27,275 --> 00:02:29,100
+Pengunjung dapat mencari lowongan,
+
+53
+00:02:29,150 --> 00:02:31,623
+melihat detail lowongan dan profil perusahaan,
+
+54
+00:02:31,663 --> 00:02:34,725
+membaca tips karier, serta melakukan registrasi.
+
+55
+00:02:35,325 --> 00:02:37,848
+Pencari kerja mewarisi semua kemampuan pengunjung,
+
+56
+00:02:37,888 --> 00:02:41,273
+ditambah login, mengelola profil jurusan dan IPK,
+
+57
+00:02:41,313 --> 00:02:43,635
+menyimpan lowongan, mengirim lamaran,
+
+58
+00:02:43,675 --> 00:02:45,550
+serta melacak status lamaran.
+
+59
+00:02:46,138 --> 00:02:48,673
+Mengirim lamaran merupakan perluasan dari melihat detail
+
+60
+00:02:48,713 --> 00:02:49,588
+lowongan.
+
+61
+00:02:50,188 --> 00:02:52,160
+Perusahaan dapat mengelola lowongan,
+
+62
+00:02:52,200 --> 00:02:55,413
+memproses pelamar, dan mengubah profil perusahaan.
+
+63
+00:02:56,013 --> 00:02:59,423
+Admin memoderasi lowongan, memverifikasi perusahaan,
+
+64
+00:02:59,463 --> 00:03:01,948
+serta mengelola pengguna, data master,
+
+65
+00:03:01,988 --> 00:03:03,263
+dan tips karier.
+
+66
+00:03:04,800 --> 00:03:08,063
+Sekarang, mari kita simulasikan alur penggunaan.
+
+67
+00:03:08,650 --> 00:03:11,498
+Seorang lulusan Teknik Informatika membuka KarirMaju dan
+
+68
+00:03:11,538 --> 00:03:12,713
+masuk ke akunnya.
+
+69
+00:03:13,313 --> 00:03:15,575
+Ia menyaring lowongan sesuai jurusannya,
+
+70
+00:03:15,638 --> 00:03:17,788
+lalu membuka detail lowongan yang menarik.
+
+71
+00:03:18,375 --> 00:03:20,085
+Setelah menekan tombol lamar,
+
+72
+00:03:20,125 --> 00:03:22,398
+ia mengisi nomor telepon dan surat lamaran,
+
+73
+00:03:22,438 --> 00:03:23,938
+kemudian mengirimkannya.
+
+74
+00:03:24,525 --> 00:03:27,048
+Sistem menyimpan lamaran tersebut dan menampilkannya di
+
+75
+00:03:27,088 --> 00:03:28,363
+menu Lamaran saya.
+
+76
+00:03:28,963 --> 00:03:31,648
+Di sisi lain, perusahaan langsung melihat pelamar baru
+
+77
+00:03:31,688 --> 00:03:34,263
+di dashboard dan dapat memperbarui statusnya.
+
+78
+00:03:35,900 --> 00:03:37,175
+KarirMaju.
+
+79
+00:03:37,775 --> 00:03:39,423
+Informasi kerja yang jelas,
+
+80
+00:03:39,463 --> 00:03:41,363
+untuk langkah karier pertama Anda.
+
+81
+00:03:41,950 --> 00:03:45,288
+Kunjungi dan coba sekarang di karirmaju.web.app.
+

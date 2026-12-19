@@ -1,0 +1,13 @@
+# Data akun & password (hanya lokal, jangan di-push)
+AKUN-DEMO.md
+js/akun.local.js
+
+# File sistem / cache
+desktop.ini
+Thumbs.db
+.firebase/
+.claude/
+~$*
+
+# Rekaman mentah (terlalu besar untuk GitHub)
+Recording*.mp4

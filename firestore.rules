@@ -1,0 +1,165 @@
+rules_version = '2';
+
+// =========================================================
+// KarirMaju — Aturan keamanan Cloud Firestore
+// Empat role: pengunjung (tanpa login), pencari kerja (seeker),
+// perusahaan (company), dan admin.
+//
+// GANTI email di bootstrapAdmin() dengan email admin kalian,
+// sama dengan adminEmail di js/firebase-config.js.
+// =========================================================
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Fungsi bantu ----------
+    function signedIn()  { return request.auth != null; }
+    function me()        { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function hasProfile(){ return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
+    function active()    { return hasProfile() && me().status == 'active'; }
+    function isAdmin()   { return active() && me().role == 'admin'; }
+    function isSeeker()  { return active() && me().role == 'seeker'; }
+    function isCompany() { return active() && me().role == 'company'; }
+    function myCompany() { return me().companyId; }
+    function bootstrapAdmin() { return request.auth.token.email == 'admin@karirmaju.id'; }
+
+    function changed()        { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function onlyChanged(ks)  { return changed().hasOnly(ks); }
+    function plusOne(f)       { return onlyChanged([f]) && request.resource.data[f] == resource.data.get(f, 0) + 1; }
+    function plusMinusOne(f)  { return onlyChanged([f]) &&
+                                 (request.resource.data[f] == resource.data.get(f, 0) + 1 ||
+                                  request.resource.data[f] == resource.data.get(f, 0) - 1); }
+
+    // ---------- Data master (kategori, jurusan, level) ----------
+    match /meta/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ---------- Pengguna ----------
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+
+      // Daftar: pencari kerja, perusahaan (harus pemilik perusahaannya), atau admin pertama
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.status == 'active'
+        && request.resource.data.email == request.auth.token.email
+        && (
+          request.resource.data.role == 'seeker'
+          || (request.resource.data.role == 'company'
+              && get(/databases/$(database)/documents/companies/$(request.resource.data.companyId)).data.ownerUid == request.auth.uid)
+          || (request.resource.data.role == 'admin' && bootstrapAdmin())
+        )
+        || isAdmin();
+
+      // Pemilik hanya boleh mengubah nama & data pendidikan; admin boleh semua (mis. blokir)
+      allow update: if (request.auth.uid == uid && active() && onlyChanged(['name', 'jurusan', 'ipk']))
+        || (isAdmin() && request.auth.uid != uid);
+      allow delete: if isAdmin() && request.auth.uid != uid;
+    }
+
+    // ---------- Perusahaan ----------
+    match /companies/{id} {
+      allow read: if true;
+
+      // Perusahaan baru selalu "pending" sampai diverifikasi admin
+      allow create: if (signedIn()
+          && request.resource.data.ownerUid == request.auth.uid
+          && request.resource.data.status == 'pending'
+          && request.resource.data.verified == false)
+        || isAdmin();
+
+      allow update: if isAdmin()
+        || (isCompany() && myCompany() == id && resource.data.ownerUid == request.auth.uid
+            && onlyChanged(['name', 'tagline', 'industry', 'city', 'website', 'about']));
+      allow delete: if isAdmin();
+    }
+
+    // ---------- Lowongan ----------
+    match /jobs/{id} {
+      // Publik hanya melihat yang tayang; perusahaan melihat miliknya; admin melihat semua
+      allow read: if resource.data.status == 'active'
+        || isAdmin()
+        || (isCompany() && resource.data.companyId == myCompany());
+
+      // Lowongan baru dari perusahaan selalu menunggu review admin
+      allow create: if isAdmin()
+        || (isCompany()
+            && request.resource.data.companyId == myCompany()
+            && request.resource.data.status == 'pending'
+            && request.resource.data.approved == false
+            && request.resource.data.featured == false
+            && request.resource.data.views == 0
+            && request.resource.data.applyClicks == 0);
+
+      allow update: if isAdmin()
+        // statistik: siapa pun boleh menambah "dilihat" / "klik lamar" satu per satu
+        || (resource.data.status == 'active' && (plusOne('views') || plusOne('applyClicks')))
+        // pencari kerja menyimpan / batal menyimpan
+        || (isSeeker() && plusMinusOne('savedCount'))
+        // perusahaan pemilik lowongan
+        || (isCompany() && resource.data.companyId == myCompany() && (
+              // tutup lowongan
+              (onlyChanged(['status']) && request.resource.data.status == 'closed')
+              // buka kembali, hanya bila dulu sudah disetujui admin
+              || (onlyChanged(['status']) && request.resource.data.status == 'active'
+                  && resource.data.status == 'closed' && resource.data.get('approved', false) == true)
+              // edit isi → kembali menunggu review
+              || (request.resource.data.status == 'pending'
+                  && request.resource.data.approved == false
+                  && !changed().hasAny(['companyId', 'featured', 'views', 'applyClicks', 'savedCount', 'postedAt', 'id']))
+           ));
+
+      allow delete: if isAdmin() || (isCompany() && resource.data.companyId == myCompany());
+    }
+
+    // ---------- Lamaran ----------
+    // id dokumen = "<idLowongan>_<uidPelamar>" → satu lamaran per orang per lowongan
+    match /applications/{id} {
+      function job(jobId) { return get(/databases/$(database)/documents/jobs/$(string(jobId))).data; }
+      function validNew() {
+        let a = request.resource.data;
+        return isSeeker()
+          && a.seekerUid == request.auth.uid
+          && id == string(a.jobId) + '_' + request.auth.uid
+          && a.email == request.auth.token.email
+          && a.status == 'sent' && a.note == ''
+          && job(a.jobId).status == 'active'
+          && job(a.jobId).companyId == a.companyId
+          && a.letter is string && a.letter.size() >= 50 && a.letter.size() <= 2000
+          && a.phone is string && a.phone.size() >= 9 && a.phone.size() <= 16;
+      }
+
+      // Pelamar melihat miliknya; perusahaan melihat yang masuk ke perusahaannya; admin semua
+      allow read: if signedIn() && (resource.data.seekerUid == request.auth.uid
+        || isAdmin()
+        || (isCompany() && resource.data.companyId == myCompany()));
+
+      allow create: if validNew();
+
+      allow update: if isAdmin()
+        // perusahaan mengubah status & catatan untuk pelamar
+        || (isCompany() && resource.data.companyId == myCompany()
+            && onlyChanged(['status', 'note', 'updatedAt'])
+            && request.resource.data.status in ['reviewed', 'interview', 'accepted', 'rejected'])
+        // pelamar membatalkan lamaran yang belum diproses
+        || (resource.data.seekerUid == request.auth.uid && resource.data.status == 'sent'
+            && onlyChanged(['status', 'updatedAt']) && request.resource.data.status == 'withdrawn')
+        // pelamar mengirim ulang setelah membatalkan
+        || (resource.data.status == 'withdrawn' && validNew());
+
+      allow delete: if isAdmin();
+    }
+
+    // ---------- Lowongan tersimpan (per pencari kerja) ----------
+    match /saved/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+      allow read, write: if isAdmin();
+    }
+
+    // ---------- Tips karier ----------
+    match /tips/{id} {
+      allow read: if resource.data.published == true || isAdmin();
+      allow write: if isAdmin();
+    }
+  }
+}

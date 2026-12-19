@@ -1,0 +1,2374 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KarirMaju — Lowongan untuk fresh graduate D3/S1</title>
+<meta name="description" content="KarirMaju menampilkan lowongan dengan syarat jurusan, IPK, dan gaji yang jelas untuk fresh graduate D3/S1.">
+<meta name="theme-color" content="#fbfaf6">
+<meta property="og:title" content="KarirMaju — Lowongan untuk fresh graduate">
+<meta property="og:description" content="Lowongan dengan syarat jurusan, IPK, dan gaji yang jelas.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b2f7a'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='17' fill='%23f59e0b' text-anchor='middle'%3EK%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* =========================================================
+   KarirMaju — Front-end (siap dihubungkan ke backend)
+   Struktur: 1) Variabel & tema  2) Dasar  3) Komponen  4) Seksi
+             5) Dialog & feedback  6) Responsif
+   ========================================================= */
+
+/* 1) VARIABEL & TEMA ---------------------------------------- */
+:root{
+  --bg:#fbfaf6;
+  --surface:#ffffff;
+  --surface-2:#fcfbf8;
+  --surface-3:#f1f1ec;
+  --brand:#1b2f7a;          /* tombol utama */
+  --brand-strong:#13215c;   /* hover tombol utama */
+  --brand-soft:#eaeffc;     /* latar chip/ikon */
+  --brand-text:#1b2f7a;     /* tautan & aksen teks */
+  --heading:#13215c;
+  --amber:#f59e0b;
+  --amber-hover:#e08e00;
+  --amber-50:#fef3d6;
+  --amber-700:#a85d05;
+  --green-50:#dcf5e5;
+  --green-700:#166534;
+  --red-50:#fde8e8;
+  --red-700:#9b1c1c;
+  --ink:#14214f;
+  --muted:#5f6880;
+  --line:#e8e6df;
+  --header-bg:rgba(251,250,246,.86);
+  --footer:#13215c;
+  --radius:16px;
+  --shadow:0 1px 2px rgba(20,33,79,.05),0 8px 24px rgba(20,33,79,.06);
+  --shadow-lg:0 2px 4px rgba(20,33,79,.05),0 14px 32px rgba(20,33,79,.10);
+  --font-head:'Fraunces',Georgia,'Times New Roman',serif;
+  --font-body:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  color-scheme:light;
+}
+
+/* 2) DASAR --------------------------------------------------- */
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{font-family:var(--font-body);background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased;transition:background .2s,color .2s}
+img,svg{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+ul{list-style:none}
+[hidden]{display:none!important}
+h1,h2,h3{font-family:var(--font-head);color:var(--heading);line-height:1.15;letter-spacing:-.01em}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:8px}
+.container{width:min(1120px,100% - 48px);margin-inline:auto}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip-link{position:absolute;left:16px;top:-60px;z-index:200;background:var(--amber);color:#13215c;padding:10px 16px;border-radius:10px;font-weight:700;transition:top .15s}
+.skip-link:focus{top:12px}
+
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:.78rem;font-weight:600;color:var(--brand-text);margin-bottom:18px}
+.eyebrow::before{content:"";width:20px;height:2px;background:var(--amber);border-radius:2px}
+
+/* 3) KOMPONEN ------------------------------------------------ */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 24px;border-radius:999px;font-weight:600;font-size:.92rem;transition:transform .15s,background .15s,box-shadow .15s,border-color .15s;border:1.5px solid transparent;white-space:nowrap}
+.btn:active{transform:translateY(1px)}
+.btn-amber{background:var(--amber);color:#13215c}
+.btn-amber:hover{background:var(--amber-hover)}
+.btn-navy{background:var(--brand);color:#fff}
+.btn-navy:hover{background:var(--brand-strong)}
+.btn-outline{border-color:var(--brand-text);color:var(--brand-text);background:transparent}
+.btn-outline:hover{background:var(--brand-soft)}
+.btn-ghost{color:var(--muted);border-color:var(--line);background:var(--surface)}
+.btn-ghost:hover{color:var(--brand-text);border-color:var(--brand-text)}
+.btn-sm{padding:9px 16px;font-size:.84rem}
+.btn-block{width:100%}
+.btn-icon{padding:9px;width:40px;height:40px}
+.btn[disabled]{opacity:.6;pointer-events:none}
+
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:.72rem;font-weight:600;line-height:1.5}
+.chip-ipk{background:var(--amber-50);color:var(--amber-700)}
+.chip-level{background:var(--green-50);color:var(--green-700)}
+.chip-major{background:var(--brand-soft);color:var(--brand-text)}
+.chip-major.is-mine{box-shadow:inset 0 0 0 1.5px var(--brand-text)}
+.chip-neutral{background:var(--surface-3);color:var(--ink)}
+.chip-new{background:var(--amber);color:#13215c}
+
+.avatar{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--brand);color:#fff;font-weight:700;flex:none}
+
+.icon-btn{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);transition:border-color .15s}
+.icon-btn:hover{border-color:var(--brand-text)}
+
+/* Header */
+.site-header{position:sticky;top:0;z-index:40;background:var(--header-bg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color .2s}
+.site-header.scrolled{border-color:var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--font-head);font-weight:700;font-size:1.15rem;color:var(--heading)}
+.logo-mark{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#1b2f7a;color:var(--amber);font-family:var(--font-body);font-size:.85rem;font-weight:700}
+.nav-links{display:flex;gap:30px;font-size:.9rem;color:var(--muted);font-weight:500}
+.nav-links a{padding:6px 0;border-bottom:2px solid transparent;transition:color .15s}
+.nav-links a:hover,.nav-links a.active{color:var(--brand-text);border-color:var(--amber)}
+.nav-actions{display:flex;align-items:center;gap:10px}
+.saved-pill{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:.84rem;font-weight:500}
+.saved-pill:hover{border-color:var(--brand-text)}
+.saved-pill .bm{display:none}
+.saved-count{display:grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--amber-50);color:var(--amber-700);font-size:.7rem;font-weight:700}
+.saved-count.bump{animation:bump .35s}
+@keyframes bump{50%{transform:scale(1.3)}}
+.menu-toggle{display:none}
+.guest-actions{display:flex;align-items:center;gap:8px}
+.guest-actions .btn{height:42px}
+.user-menu{position:relative}
+.btn-me{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 12px 0 4px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:.84rem;font-weight:600;transition:border-color .15s,box-shadow .15s}
+.btn-me:hover,.btn-me[aria-expanded="true"]{border-color:var(--brand-text)}
+.btn-me[aria-expanded="true"]{box-shadow:0 0 0 3px var(--brand-soft)}
+.btn-me .chev{color:var(--muted);transition:transform .2s}
+.btn-me[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.me-name{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me-avatar{position:relative;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#f9b233,var(--amber));color:#13215c;font-size:.75rem;font-weight:700;flex:none}
+.me-avatar.dot::after{content:"";position:absolute;right:-1px;top:-1px;width:10px;height:10px;border-radius:50%;background:#ef4444;border:2px solid var(--surface)}
+.me-avatar.lg{width:44px;height:44px;font-size:.9rem}
+.me-avatar.xl{width:60px;height:60px;font-size:1.15rem;box-shadow:0 0 0 4px var(--amber-50)}
+
+/* Menu profil */
+.me-menu{position:absolute;right:0;top:calc(100% + 10px);width:300px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-lg);padding:8px;z-index:60;animation:menuIn .16s ease-out}
+@keyframes menuIn{from{opacity:0;transform:translateY(-6px)}}
+.me-head{display:flex;gap:12px;align-items:center;padding:10px 10px 12px}
+.me-head strong{display:block;font-size:.92rem;line-height:1.3}
+.me-head small{display:block;color:var(--muted);font-size:.76rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px}
+.me-edu{display:flex;flex-wrap:wrap;gap:6px;padding:0 10px 12px}
+.me-warn{display:flex;align-items:center;gap:8px;margin:0 4px 10px;padding:10px 12px;border-radius:12px;background:var(--amber-50);color:var(--amber-700);font-size:.78rem;font-weight:600;width:calc(100% - 8px);text-align:left}
+.me-warn:hover{filter:brightness(.97)}
+.me-warn .pct{margin-left:auto;font-weight:700}
+.me-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 4px 8px}
+.me-stats button{display:grid;gap:0;padding:10px 12px;border-radius:12px;background:var(--bg);text-align:left;transition:background .15s}
+.me-stats button:hover,.me-stats button:focus-visible{background:var(--brand-soft)}
+.me-stats b{font-family:var(--font-head);font-size:1.2rem;color:var(--heading);line-height:1.2}
+.me-stats span{font-size:.72rem;color:var(--muted)}
+.me-sep{height:1px;background:var(--line);margin:4px 6px}
+.me-item{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:10px;font-size:.86rem;font-weight:500;text-align:left;color:var(--ink)}
+.me-item svg{color:var(--muted);flex:none}
+.me-item:hover,.me-item:focus-visible{background:var(--brand-soft);color:var(--brand-text);outline:none}
+.me-item:hover svg,.me-item:focus-visible svg{color:currentColor}
+.me-item.danger{color:var(--red-700)}
+.me-item.danger svg{color:currentColor}
+.me-item.danger:hover,.me-item.danger:focus-visible{background:var(--red-50);color:var(--red-700)}
+
+/* 4) SEKSI --------------------------------------------------- */
+section{padding:88px 0}
+
+/* Hero */
+.hero{padding:72px 0 56px;overflow-x:clip}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+.hero h1{font-size:clamp(2.4rem,5.4vw,4rem);margin-bottom:22px}
+.hero h1 em{font-style:normal;background:linear-gradient(transparent 62%,var(--amber-50) 62%);}
+.hero p.lead{color:var(--muted);font-size:1.05rem;max-width:30rem;margin-bottom:28px}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:28px}
+.hero-checks{display:flex;flex-wrap:wrap;gap:12px 22px;font-size:.84rem;font-weight:500}
+.hero-checks li{display:inline-flex;align-items:center;gap:8px}
+.check{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--amber);color:var(--amber)}
+
+.hero-visual{position:relative}
+.hero-visual::before{content:"";position:absolute;inset:-18px -18px auto auto;width:140px;height:140px;border-radius:50%;background:var(--amber-50);z-index:-1}
+.featured{background:var(--surface);border-radius:20px;padding:20px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.featured-head{display:flex;justify-content:space-between;font-size:.68rem;font-weight:700;letter-spacing:.08em;color:var(--muted);margin-bottom:14px}
+.featured-list{display:grid;gap:10px}
+.f-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);text-align:left;width:100%;transition:transform .15s,box-shadow .15s}
+.f-row:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.f-row .avatar{background:var(--surface);color:var(--brand-text);border:1px solid var(--line);width:36px;height:36px}
+.f-row strong{display:block;font-size:.88rem;color:var(--ink);line-height:1.3}
+.f-row small{font-size:.72rem;color:var(--muted)}
+.f-row .chip{margin-left:auto;flex:none}
+.f-row.is-active{background:#1b2f7a;border-color:#1b2f7a}
+.f-row.is-active strong{color:#fff}
+.f-row.is-active small{color:#b9c4ee}
+.f-row.is-active .avatar{background:var(--amber);color:#13215c;border-color:var(--amber)}
+.f-row.is-active .chip{background:rgba(255,255,255,.18);color:#fff}
+.featured-foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);font-size:.78rem;color:var(--muted)}
+.featured-foot a{color:var(--brand-text);font-weight:600}
+.featured-foot a:hover{text-decoration:underline;text-underline-offset:3px}
+
+/* Fitur */
+.features{padding:24px 0 72px}
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+.feature .icon{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--brand-soft);color:var(--brand-text);margin-bottom:22px}
+.feature h3{font-size:1.1rem;margin-bottom:6px}
+.feature p{font-size:.86rem;color:var(--muted)}
+
+/* Lowongan */
+.section-head h2{font-size:clamp(1.8rem,3.6vw,2.5rem);margin-bottom:10px}
+.section-head p{color:var(--muted);max-width:34rem;font-size:.95rem}
+.toolbar{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,minmax(0,170px));gap:12px;margin:30px 0 16px}
+.field{position:relative}
+.field input,.field select,.input{width:100%;height:46px;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:.88rem;appearance:none;-webkit-appearance:none;transition:border-color .15s,box-shadow .15s}
+.field input{padding-left:42px;padding-right:44px}
+.field input::placeholder,.input::placeholder{color:#9aa1b2}
+.field input:focus,.field select:focus,.input:focus{border-color:var(--brand-text);outline:none;box-shadow:0 0 0 3px var(--brand-soft)}
+.field .ico{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.field kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);font:600 .7rem var(--font-body);color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 7px;background:var(--surface-2)}
+.field input:focus ~ kbd,.field input:not(:placeholder-shown) ~ kbd{display:none}
+.field.select::after{content:"";position:absolute;right:16px;top:50%;width:7px;height:7px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.field.select select{padding-right:36px;cursor:pointer;text-overflow:ellipsis}
+.field input[type="search"]::-webkit-search-cancel-button{cursor:pointer}
+
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.cat{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:.82rem;font-weight:500;color:var(--ink);transition:all .15s}
+.cat:hover{border-color:var(--brand-text)}
+.cat .n{font-size:.7rem;color:var(--muted);font-weight:600}
+.cat[aria-pressed="true"]{background:#1b2f7a;color:#fff;border-color:#1b2f7a}
+.cat[aria-pressed="true"] .n{color:#b9c4ee}
+.chips .divider{width:1px;height:22px;background:var(--line);margin:0 4px}
+.cat.match{border-style:dashed;border-color:var(--green-700);color:var(--green-700)}
+.cat.match[aria-pressed="true"]{background:var(--green-700);color:var(--surface);border-style:solid}
+.cat.match[aria-pressed="true"] .n{color:inherit}
+
+.result-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 14px;font-size:.84rem;color:var(--muted);min-height:28px}
+.link-btn{color:var(--brand-text);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--amber-50);color:var(--amber-700);padding:10px 14px;border-radius:12px;font-size:.84rem;font-weight:500;margin-bottom:14px}
+.banner button{margin-left:auto;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.banner.info{background:var(--brand-soft);color:var(--brand-text)}
+
+.job-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.job{display:flex;flex-direction:column;padding:22px;transition:transform .18s,box-shadow .18s;animation:fadeUp .3s both}
+.job:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}}
+.job-top{display:flex;gap:12px;align-items:flex-start;margin-bottom:16px}
+.job-top .avatar{width:38px;height:38px}
+.job-top .chip-new{margin-left:auto;flex:none}
+.job-h{font-size:inherit;line-height:inherit}
+.job-title{font-family:var(--font-head);font-weight:700;font-size:1.08rem;color:var(--heading);line-height:1.25;text-align:left}
+.job-title:hover{color:var(--brand-text);text-decoration:underline;text-underline-offset:3px}
+.job-meta{font-size:.76rem;color:var(--muted);line-height:1.4;margin-top:2px}
+.salary{font-family:var(--font-head);font-weight:700;font-size:1.3rem;color:var(--heading);margin-bottom:12px}
+.salary .per{font-family:var(--font-body);font-size:.76rem;font-weight:500;color:var(--muted)}
+.job-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.job-sub{font-size:.72rem;font-weight:600;margin-bottom:6px}
+.job-majors{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.match{display:flex;align-items:center;gap:8px;font-size:.76rem;font-weight:600;padding:8px 10px;border-radius:10px;margin-bottom:14px}
+.match.ok{background:var(--green-50);color:var(--green-700)}
+.match.no{background:var(--surface-3);color:var(--muted)}
+.job-foot{display:flex;justify-content:space-between;gap:8px;font-size:.72rem;color:var(--muted);margin-bottom:16px;margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
+.urgent{color:var(--red-700);font-weight:600}
+.job-actions{display:flex;gap:10px}
+.job-actions .btn:first-child{flex:1}
+.btn-save svg{flex:none}
+.btn-save[aria-pressed="true"]{background:#1b2f7a;color:#fff;border-color:#1b2f7a}
+.btn-save[aria-pressed="true"] svg{fill:currentColor}
+.empty{grid-column:1/-1;text-align:center;padding:48px 20px;color:var(--muted);border:1px dashed var(--line);border-radius:var(--radius)}
+.empty strong{display:block;font-family:var(--font-head);font-size:1.2rem;color:var(--heading);margin-bottom:6px}
+.empty .btn{margin-top:16px}
+.more-wrap{display:flex;justify-content:center;margin-top:26px}
+.demo-note{margin-top:20px;font-size:.76rem;color:var(--muted)}
+
+/* Skeleton */
+.skel{pointer-events:none}
+.skel .bar{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--surface-3) 25%,var(--surface-2) 50%,var(--surface-3) 75%);background-size:200% 100%;animation:shimmer 1.2s infinite;margin-bottom:12px}
+@keyframes shimmer{to{background-position:-200% 0}}
+
+/* Tips karier */
+.tips{background:var(--surface);border-block:1px solid var(--line)}
+.tips-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}
+.tip{background:var(--bg);box-shadow:none;display:flex;flex-direction:column;transition:transform .18s,box-shadow .18s}
+.tip:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.tip .num{display:flex;justify-content:space-between;font-family:var(--font-head);font-weight:600;color:var(--amber);font-size:.9rem;margin-bottom:16px}
+.tip .num small{font-family:var(--font-body);color:var(--muted);font-size:.72rem;font-weight:500}
+.tip h3{font-size:1.2rem;margin-bottom:12px}
+.tip p{font-size:.86rem;color:var(--muted);margin-bottom:22px}
+.tip .link-btn{margin-top:auto;align-self:flex-start;font-size:.82rem;text-decoration:none}
+.tip .link-btn:hover{text-decoration:underline}
+
+/* FAQ */
+.faq-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:56px;align-items:start}
+.faq h2{font-size:clamp(1.8rem,3.6vw,2.5rem);margin-bottom:12px}
+.faq-intro p{color:var(--muted);font-size:.95rem}
+.faq-list{display:grid;gap:10px}
+.faq details{background:var(--surface);border:1px solid var(--line);border-radius:14px;transition:box-shadow .15s}
+.faq details[open]{box-shadow:var(--shadow)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 20px;font-weight:600;font-size:.94rem}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:1.3rem;font-weight:500;color:var(--brand-text);transition:transform .2s;flex:none}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding:0 20px 18px;color:var(--muted);font-size:.88rem}
+
+/* Tentang */
+.about{background:var(--surface);border-top:1px solid var(--line)}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.about h2{font-size:clamp(1.9rem,3.8vw,2.7rem);margin-bottom:16px}
+.about p{color:var(--muted);max-width:28rem;margin-bottom:20px}
+.sdg{display:inline-block;padding:6px 14px;border-radius:999px;background:var(--brand-soft);color:var(--brand-text);font-size:.76rem;font-weight:600}
+.about-cards{display:grid;gap:14px}
+.about-item{display:flex;gap:16px;align-items:center;padding:18px 20px;background:var(--bg);box-shadow:none}
+.about-item .icon{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--amber-50);color:var(--amber-700);flex:none}
+.about-item strong{display:block;font-size:.92rem}
+.about-item small{color:var(--muted);font-size:.82rem}
+
+/* Footer */
+.site-footer{background:var(--footer);color:#c9d1f0;padding:56px 0 28px;font-size:.88rem}
+.foot-grid{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:44px}
+.site-footer .logo{color:#fff;margin-bottom:14px}
+.site-footer .logo-mark{background:var(--amber);color:#13215c}
+.site-footer h4{font-size:.7rem;letter-spacing:.1em;color:#fff;margin-bottom:14px}
+.site-footer li{margin-bottom:10px}
+.site-footer a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.foot-project{font-family:var(--font-head);font-size:1.02rem;line-height:1.45;color:#e6eaf8;max-width:24rem;margin-bottom:14px}
+.foot-sdg{display:inline-block;padding:5px 12px;border-radius:999px;background:rgba(245,158,11,.15);color:var(--amber);font-size:.72rem;font-weight:600}
+.foot-nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+.foot-nav li{margin:0}
+.site-footer .members{display:grid;gap:8px}
+.site-footer .members li{display:flex;flex-direction:column;margin:0;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#fff;font-weight:500;font-size:.86rem;line-height:1.35}
+.site-footer .mono{font-size:.72rem;color:#8f9bd0;letter-spacing:.04em;font-weight:500;font-variant-numeric:tabular-nums}
+.lecturer{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.lecturer-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--amber);color:#13215c;font-size:.76rem;font-weight:700;flex:none}
+.lecturer strong{display:block;color:#fff;font-size:.86rem;font-weight:600;line-height:1.35}
+.lecturer small{font-size:.72rem;color:#8f9bd0}
+.foot-inst{line-height:1.6;color:#e6eaf8}
+.foot-bottom{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:40px;padding-top:20px;border-top:1px solid rgba(255,255,255,.12);font-size:.78rem;color:#8f9bd0}
+
+/* 5) DIALOG & FEEDBACK -------------------------------------- */
+dialog{border:0;border-radius:20px;padding:0;width:min(560px,calc(100% - 32px));max-height:calc(100dvh - 48px);background:var(--surface);color:var(--ink);box-shadow:0 24px 60px rgba(10,18,60,.3);margin:auto;overscroll-behavior:contain}
+dialog.wide{width:min(680px,calc(100% - 32px))}
+dialog[open]{animation:dlgIn .2s ease-out}
+@keyframes dlgIn{from{opacity:0;transform:translateY(10px) scale(.98)}}
+dialog::backdrop{background:rgba(10,18,60,.5);backdrop-filter:blur(2px)}
+.dlg{padding:28px;position:relative}
+.dlg-close{position:absolute;right:16px;top:16px;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--muted)}
+.dlg-close:hover{background:var(--brand-soft);color:var(--brand-text)}
+.dlg h2{font-size:1.5rem;margin-bottom:4px;padding-right:40px}
+.dlg .sub{color:var(--muted);font-size:.86rem;margin-bottom:18px}
+.dlg-label{font-family:var(--font-body);font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:20px 0 8px}
+.dlg ul.req{list-style:disc;padding-left:20px;font-size:.88rem;display:grid;gap:4px}
+.dlg p.desc{font-size:.9rem}
+.dlg .salary{margin-bottom:10px}
+.dlg .match{margin:16px 0 0}
+.dlg-meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.78rem;color:var(--muted);margin-top:16px}
+.dlg-actions{display:flex;gap:10px;margin-top:24px}
+.dlg-actions .btn:first-child{flex:1}
+.dlg .note{font-size:.76rem;color:var(--muted);margin-top:12px}
+.prose h3{font-size:1.05rem;margin:22px 0 8px}
+.prose p{font-size:.92rem;margin-bottom:10px}
+.prose ul,.prose ol{padding-left:20px;font-size:.9rem;display:grid;gap:6px;margin-bottom:10px}
+.prose ul{list-style:disc}
+.prose ol{list-style:decimal}
+.prose .callout{background:var(--amber-50);color:var(--amber-700);padding:12px 14px;border-radius:12px;font-size:.86rem;font-weight:500;margin-top:16px}
+
+.tabs{display:flex;gap:6px;background:var(--bg);padding:4px;border-radius:12px;margin:8px 0 20px}
+.tabs button{flex:1;padding:9px;border-radius:9px;font-size:.86rem;font-weight:600;color:var(--muted)}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--brand-text);box-shadow:var(--shadow)}
+.form{display:grid;gap:14px}
+.form-row{display:grid;gap:6px}
+.form-row > label{font-size:.8rem;font-weight:600}
+.form-row .hint{font-size:.72rem;color:var(--muted)}
+.form-2{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}
+.input[aria-invalid="true"],.field select[aria-invalid="true"]{border-color:var(--red-700)}
+.err{font-size:.74rem;color:var(--red-700);min-height:0}
+.err:empty{display:none}
+.pw{position:relative}
+.pw .input{padding-right:48px}
+.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;display:grid;place-items:center;border-radius:8px;color:var(--muted)}
+.pw button:hover{color:var(--brand-text)}
+.form-msg{font-size:.8rem;padding:10px 12px;border-radius:10px;background:var(--green-50);color:var(--green-700)}
+.form-msg.error{background:var(--red-50);color:var(--red-700)}
+.form-switch{text-align:center;font-size:.82rem;color:var(--muted)}
+
+/* ---------- Lamaran ---------- */
+.textarea{width:100%;min-height:130px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font:inherit;font-size:.88rem;line-height:1.55;resize:vertical;transition:border-color .15s,box-shadow .15s}
+.textarea:focus{outline:none;border-color:var(--brand-text);box-shadow:0 0 0 3px var(--brand-soft)}
+.textarea[aria-invalid="true"]{border-color:var(--red-700)}
+.counter{font-size:.72rem;color:var(--muted);text-align:right;margin-top:-2px}
+.counter.low{color:var(--amber-700)}
+.ap-job{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--bg);margin:14px 0 18px}
+.ap-job b{display:block;font-size:.92rem}
+.ap-job small{color:var(--muted);font-size:.78rem}
+.ap-consent{display:flex;gap:10px;align-items:flex-start;font-size:.8rem;color:var(--muted);cursor:pointer}
+.ap-consent input{width:18px;height:18px;margin-top:1px;accent-color:var(--brand-text);flex:none}
+.ap-gate{display:grid;gap:10px;margin-top:18px}
+.ap-done{text-align:center;padding:10px 0 4px}
+.ap-done .big{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin:4px auto 14px;background:var(--green-50);color:var(--green-700)}
+.ap-done h2{margin-bottom:6px}
+.ap-done p{color:var(--muted);font-size:.88rem}
+.ap-done .dlg-actions{justify-content:center}
+.ap-done .dlg-actions .btn:first-child{flex:0 1 auto}
+.st{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:.72rem;font-weight:700;white-space:nowrap}
+.st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.st-sent{background:var(--brand-soft);color:var(--brand-text)}
+.st-reviewed{background:var(--amber-50);color:var(--amber-700)}
+.st-interview{background:var(--amber);color:#13215c}
+.st-accepted{background:var(--green-50);color:var(--green-700)}
+.st-rejected,.st-withdrawn{background:var(--surface-3);color:var(--muted)}
+.btn-applied{border-color:var(--green-700);color:var(--green-700);background:var(--green-50)}
+.app-list{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px}
+.app-list li{border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:8px}
+.app-list .top{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.app-list .top button{text-align:left}
+.app-list strong{display:block;font-size:.92rem}
+.app-list small{color:var(--muted);font-size:.78rem}
+.app-list .msg{font-size:.8rem;padding:10px 12px;border-radius:10px;background:var(--bg);color:var(--ink)}
+.app-list .msg b{display:block;font-size:.72rem;color:var(--muted);margin-bottom:2px}
+.app-list .foot{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.74rem;color:var(--muted)}
+.app-list .mini-empty{border-style:dashed;text-align:center;color:var(--muted);font-size:.86rem}
+.steps-mini{display:flex;gap:4px}
+.steps-mini i{flex:1;height:4px;border-radius:4px;background:var(--line)}
+.steps-mini i.on{background:var(--brand-text)}
+.steps-mini.ok i.on{background:var(--green-700)}
+.role-pick{border:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.role-pick legend{font-size:.8rem;font-weight:600;margin-bottom:6px}
+.role-pick label{cursor:pointer}
+.role-pick input{position:absolute;opacity:0;pointer-events:none}
+.role-pick span{display:grid;gap:2px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);transition:border-color .15s,background .15s}
+.role-pick b{font-size:.88rem}
+.role-pick small{font-size:.74rem;color:var(--muted)}
+.role-pick input:checked + span{border-color:var(--brand-text);background:var(--brand-soft)}
+.role-pick input:checked + span b{color:var(--brand-text)}
+.role-pick input:focus-visible + span{outline:3px solid var(--amber);outline-offset:2px}
+.demo-box{margin-top:18px;padding:14px;border-radius:14px;border:1px dashed var(--line);background:var(--bg)}
+.demo-box p{font-size:.78rem;color:var(--muted);margin-bottom:10px}
+.demo-box b{color:var(--ink)}
+.demo-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.demo-btns button{padding:8px 6px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:.78rem;font-weight:600;transition:border-color .15s,color .15s}
+.demo-btns button:hover{border-color:var(--brand-text);color:var(--brand-text)}
+.me-role{display:inline-flex;margin:0 10px 12px;padding:3px 10px;border-radius:999px;background:var(--amber-50);color:var(--amber-700);font-size:.72rem;font-weight:700}
+.for-co{background:#13215c;color:#c9d1f0;border-radius:24px;padding:48px;display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center;position:relative;overflow:hidden}
+.for-co::after{content:"";position:absolute;right:-80px;top:-80px;width:260px;height:260px;border-radius:50%;background:rgba(245,158,11,.12)}
+.for-co h2{color:#fff;font-size:clamp(1.7rem,3.4vw,2.3rem);margin-bottom:12px}
+.for-co .eyebrow{color:var(--amber)}
+.for-co p{font-size:.95rem;max-width:32rem;margin-bottom:22px}
+.for-co ul{display:grid;gap:12px;position:relative;z-index:1}
+.for-co li{display:flex;gap:12px;align-items:flex-start;font-size:.88rem}
+.for-co li b{display:block;color:#fff}
+.for-co .num{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(245,158,11,.18);color:var(--amber);font-weight:700;font-size:.8rem;flex:none}
+.for-co .cta{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
+.for-co .btn-outline{border-color:rgba(255,255,255,.4);color:#fff}
+.for-co .btn-outline:hover{background:rgba(255,255,255,.08)}
+@media (max-width:860px){.for-co{grid-template-columns:1fr;padding:32px 24px;gap:28px}}
+.profile-hero{display:flex;gap:16px;align-items:center;margin:-4px 0 20px;padding-right:40px}
+.profile-hero h2{padding-right:0;overflow-wrap:anywhere}
+.profile-hero .sub{margin:0;overflow-wrap:anywhere}
+.p-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.p-stats button{display:grid;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);text-align:left;transition:border-color .15s}
+.p-stats button:hover{border-color:var(--brand-text)}
+.p-stats b{font-family:var(--font-head);font-size:1.5rem;color:var(--heading);line-height:1.2}
+.p-stats span{font-size:.76rem;color:var(--muted)}
+.progress{padding:14px;border-radius:14px;background:var(--brand-soft)}
+.progress-top{display:flex;justify-content:space-between;font-size:.8rem;font-weight:600;color:var(--brand-text);margin-bottom:8px}
+.progress-bar{height:8px;border-radius:99px;background:var(--surface);overflow:hidden}
+.progress-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--amber),#f9b233);transition:width .4s}
+.progress.done .progress-bar i{background:var(--green-700)}
+.progress p{font-size:.76rem;color:var(--muted);margin-top:8px}
+.progress p:empty{display:none}
+.mini-list{display:grid;gap:8px}
+.mini-list li{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;border-radius:12px;border:1px solid var(--line)}
+.mini-list .open{flex:1;min-width:0;text-align:left}
+.mini-list .open strong{display:block;font-size:.86rem;line-height:1.3;color:var(--heading)}
+.mini-list .open small{font-size:.74rem;color:var(--muted)}
+.mini-list .open:hover strong{text-decoration:underline;text-underline-offset:3px}
+.mini-list .rm{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--muted);flex:none}
+.mini-list .rm:hover{background:var(--red-50);color:var(--red-700)}
+.mini-empty{font-size:.84rem;color:var(--muted);padding:14px;border:1px dashed var(--line);border-radius:12px;text-align:center}
+.p-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line);font-size:.76rem;color:var(--muted)}
+.link-danger{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:10px;color:var(--red-700);font-weight:600;font-size:.84rem}
+.link-danger:hover{background:var(--red-50)}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#13215c;color:#fff;padding:12px 20px;border-radius:999px;font-size:.84rem;opacity:0;pointer-events:none;transition:all .25s;z-index:100;box-shadow:0 10px 30px rgba(10,18,60,.3);max-width:calc(100% - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.to-top{position:fixed;right:20px;bottom:20px;z-index:30;width:44px;height:44px;border-radius:50%;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);display:grid;place-items:center;color:var(--brand-text);opacity:0;transform:translateY(10px);pointer-events:none;transition:all .2s}
+.to-top.show{opacity:1;transform:none;pointer-events:auto}
+.to-top:hover{border-color:var(--brand-text)}
+
+/* 6) RESPONSIF ------------------------------------------------ */
+@media (max-width:1000px){
+  .toolbar{grid-template-columns:1fr 1fr}
+  .toolbar .field:first-child{grid-column:1/-1}
+  .job-grid{grid-template-columns:repeat(2,1fr)}
+  .nav-links{gap:22px}
+}
+/* Menu hamburger lebih awal karena ada 5 tautan navigasi */
+@media (max-width:1060px){
+  .menu-toggle{display:grid}
+  .nav-links{position:absolute;top:68px;left:0;right:0;flex-direction:column;gap:0;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 24px 16px;display:none;box-shadow:var(--shadow)}
+  .nav-links.open{display:flex}
+  .nav-links a{padding:12px 0;border-bottom:1px solid var(--line)}
+}
+@media (max-width:860px){
+  section{padding:64px 0}
+  .hero{padding-top:40px}
+  .hero-grid,.about-grid,.faq-grid{grid-template-columns:1fr;gap:40px}
+  .feature-grid,.tips-grid{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:1fr 1fr}
+  .foot-grid>div:first-child{grid-column:1/-1}
+  .menu-toggle{display:grid}
+  .nav-links{position:absolute;top:68px;left:0;right:0;flex-direction:column;gap:0;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 24px 16px;display:none;box-shadow:var(--shadow)}
+  .nav-links.open{display:flex}
+  .nav-links a{padding:12px 0;border-bottom:1px solid var(--line)}
+  .saved-pill{padding:0 12px}
+  .saved-pill .label,.btn-me .me-name,.btn-me .chev{display:none}
+  .saved-pill .bm{display:block}
+  .btn-me{padding:0 3px}
+  .field kbd{display:none}
+}
+@media (max-width:620px){
+  .container{width:calc(100% - 32px)}
+  .job-grid,.toolbar{grid-template-columns:1fr}
+  .nav-actions{gap:6px}
+  .nav-actions .btn{padding:9px 14px}
+  .icon-btn{width:40px;height:40px}
+  .saved-pill,.btn-me{height:40px}
+  .saved-pill{padding:0 10px;gap:6px}
+  .btn-me{padding:0 3px}
+  .guest-actions .btn{height:40px}
+  #registerBtn{display:none}
+  #loginBtn{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .me-menu{position:fixed;left:12px;right:12px;top:72px;width:auto}
+  .foot-grid{grid-template-columns:1fr}
+  .dlg{padding:22px}
+  .form-2{grid-template-columns:1fr}
+  .dlg-actions{flex-wrap:wrap}
+  .result-bar{flex-wrap:wrap}
+}
+@media (max-width:420px){
+  .nav{gap:8px}
+  .logo{gap:8px}
+  .nav-actions{gap:4px}
+  .icon-btn{width:38px;height:38px}
+  .saved-pill{padding:0 8px;gap:4px}
+  .saved-pill,.btn-me,.guest-actions .btn{height:38px}
+  .nav-actions .btn{padding:0 12px}
+}
+/* 7) INTERAKTIF: warna perusahaan, tab detail, perusahaan, animasi -- */
+.avatar[style*="--co"]{background:var(--co)}
+.job{position:relative;overflow:hidden}
+.job::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--co,var(--brand));transform:scaleY(0);transform-origin:top;transition:transform .3s ease}
+.job:hover::before,.job:focus-within::before{transform:scaleY(1)}
+.job-skills{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 14px}
+.chip-skill{background:var(--surface-3);color:var(--ink);font-weight:500}
+.chip-more{background:transparent;color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
+
+.jd-head{display:flex;gap:14px;align-items:center;margin-bottom:16px;padding-right:36px}
+.jd-head .avatar{width:52px;height:52px;border-radius:14px;font-size:1.3rem}
+.jd-head h2{margin:0}
+.jd-head .sub{margin:2px 0 0}
+.jd-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 14px}
+.jd-stat{padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.jd-stat span{display:block;font-size:.66rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.jd-stat b{font-size:.86rem;color:var(--heading)}
+
+.jtabs{display:flex;gap:2px;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px;margin:18px 0 14px;position:relative}
+.jtabs button{flex:1;padding:8px 4px;border-radius:9px;font-size:.8rem;font-weight:600;color:var(--muted);position:relative;z-index:1;transition:color .2s;white-space:nowrap}
+.jtabs button:hover{color:var(--ink)}
+.jtabs button[aria-selected="true"]{color:var(--brand-text)}
+.jtabs .n{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:4px;border-radius:999px;background:var(--surface-3);font-size:.66rem}
+.jtabs .ind{position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius:9px;background:var(--surface);box-shadow:var(--shadow);transition:transform .3s cubic-bezier(.2,.8,.2,1),width .3s cubic-bezier(.2,.8,.2,1)}
+.jpanel{animation:fadeUp .28s both;min-height:96px}
+.jpanel[hidden]{display:none}
+.jpanel .desc{margin:0}
+.skill-cloud{display:flex;flex-wrap:wrap;gap:8px}
+.skill{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:.8rem;font-weight:600;color:var(--ink);transition:transform .15s,border-color .15s,background .15s}
+.skill:hover{transform:translateY(-2px);border-color:var(--brand-text);background:var(--brand-soft);color:var(--brand-text)}
+.skill i{width:6px;height:6px;border-radius:50%;background:var(--co,var(--brand))}
+.benefit-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.benefit{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--green-50);color:var(--green-700);font-size:.8rem;font-weight:600;line-height:1.35;transition:transform .15s}
+.benefit:hover{transform:scale(1.02)}
+.benefit svg{flex:none}
+.jd-co{display:flex;gap:12px;align-items:flex-start;margin-top:18px;padding:14px;border-radius:14px;border:1px dashed var(--line)}
+.jd-co .avatar{width:36px;height:36px;font-size:.9rem}
+.jd-co b{display:block;font-size:.86rem;color:var(--heading)}
+.jd-co small{display:block;font-size:.74rem;color:var(--muted);margin-bottom:4px}
+.jd-co p{font-size:.8rem;color:var(--muted);line-height:1.5}
+
+.ap-details{border:1px solid var(--line);border-radius:14px;margin:-6px 0 18px;background:var(--surface)}
+.ap-details summary{padding:12px 14px;font-weight:600;font-size:.84rem;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none;color:var(--brand-text)}
+.ap-details summary::-webkit-details-marker{display:none}
+.ap-details summary svg{transition:transform .25s}
+.ap-details[open] summary svg{transform:rotate(180deg)}
+.ap-details .inner{padding:0 14px 14px}
+.ap-details .jtabs{margin-top:0}
+
+.companies{padding:0 0 64px}
+.co-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.co-card{display:flex;flex-direction:column;gap:8px;padding:18px 16px;text-align:left;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);transition:transform .22s,box-shadow .22s,border-color .22s;position:relative;overflow:hidden;color:var(--ink)}
+.co-card::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--co);transform:scaleX(0);transform-origin:left;transition:transform .35s ease}
+.co-card:hover,.co-card:focus-visible{transform:translateY(-5px);box-shadow:var(--shadow-lg);border-color:var(--co)}
+.co-card:hover::after,.co-card:focus-visible::after,.co-card[aria-pressed="true"]::after{transform:scaleX(1)}
+.co-card[aria-pressed="true"]{border-color:var(--co);background:var(--surface-2)}
+.co-card .avatar{width:46px;height:46px;border-radius:13px;font-size:1.15rem;transition:transform .3s}
+.co-card:hover .avatar{transform:rotate(-6deg) scale(1.06)}
+.co-card b{font-family:var(--font-head);color:var(--heading);font-size:.95rem;line-height:1.25}
+.co-card small{color:var(--muted);font-size:.74rem;line-height:1.4}
+.co-card .ind{font-size:.68rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--co)}
+.co-card .open{margin-top:auto;padding-top:6px;font-size:.78rem;font-weight:700;color:var(--brand-text);display:flex;align-items:center;gap:6px}
+.co-card .open svg{transition:transform .2s}
+.co-card:hover .open svg{transform:translate(2px,-2px)}
+
+.hero-stats{display:flex;flex-wrap:wrap;gap:10px 30px;margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
+.hero-stats b{display:block;font-family:var(--font-head);font-size:1.75rem;line-height:1.1;color:var(--heading);font-variant-numeric:tabular-nums}
+.hero-stats span{font-size:.76rem;color:var(--muted)}
+
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+.to-top{position:fixed;right:20px;bottom:20px;width:44px;height:44px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;box-shadow:var(--shadow-lg);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .25s,transform .25s;z-index:40}
+.to-top.show{opacity:1;transform:none;pointer-events:auto}
+.to-top:hover{background:var(--brand-strong)}
+
+/* Kotak lowongan bisa diklik seluruhnya */
+.job[data-job]{cursor:pointer}
+.job[data-job]:hover .job-title{color:var(--brand-text)}
+.job[data-job]:active{transform:translateY(-1px) scale(.995)}
+
+/* Dialog perusahaan */
+.co-hero{margin:-28px -28px 0;padding:28px 28px 22px;background:linear-gradient(135deg,color-mix(in srgb,var(--co) 14%,var(--surface)),var(--surface) 70%);border-bottom:1px solid var(--line);border-radius:20px 20px 0 0}
+.co-hero .row{display:flex;gap:14px;align-items:center;padding-right:36px}
+.co-hero .avatar{width:56px;height:56px;border-radius:16px;font-size:1.4rem}
+.co-hero h2{margin:0}
+.co-hero .ind{font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--co)}
+.co-hero p.about{font-size:.86rem;color:var(--ink);line-height:1.6;margin-top:14px}
+.co-facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.co-facts span{font-size:.74rem;font-weight:600;padding:5px 11px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.co-jobs-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:22px 0 10px}
+.co-jobs-h h3{font-size:1.05rem}
+.co-jobs-h small{color:var(--muted);font-size:.78rem}
+.co-jobs{display:grid;gap:8px}
+.co-job{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;width:100%;text-align:left;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--surface);position:relative;overflow:hidden;transition:transform .18s,box-shadow .18s,border-color .18s;animation:fadeUp .3s both}
+.co-job::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--co);transform:scaleY(0);transition:transform .25s}
+.co-job:hover,.co-job:focus-visible{transform:translateX(3px);border-color:var(--co);box-shadow:var(--shadow)}
+.co-job:hover::before,.co-job:focus-visible::before{transform:scaleY(1)}
+.co-job b{font-size:.94rem;color:var(--heading)}
+.co-job .meta{grid-column:1;font-size:.76rem;color:var(--muted)}
+.co-job .sal{grid-row:1;grid-column:2;font-size:.84rem;font-weight:700;color:var(--heading);white-space:nowrap}
+.co-job .tags{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.co-job .go{grid-row:2;grid-column:2;justify-self:end;color:var(--brand-text);display:flex;align-items:center;gap:4px;font-size:.76rem;font-weight:700}
+.co-foot{display:flex;justify-content:flex-end;margin-top:18px}
+
+@media (max-width:1100px){.co-grid{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:640px){
+  .co-grid{grid-template-columns:repeat(2,1fr)}
+  .jd-stats{grid-template-columns:repeat(2,1fr)}
+  .benefit-grid{grid-template-columns:1fr}
+  .jtabs button{font-size:.74rem}
+  .jtabs .n{display:none}
+}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media print{.site-header,.toolbar,.chips,.job-actions,.to-top,.site-footer{display:none}}
+</style>
+</head>
+
+<body>
+<a class="skip-link" href="#main">Langsung ke konten</a>
+
+<!-- ============ HEADER ============ -->
+<header class="site-header" id="top">
+  <div class="container nav">
+    <a href="#top" class="logo" aria-label="KarirMaju — beranda">
+      <span class="logo-mark" aria-hidden="true">K</span>KarirMaju
+    </a>
+
+    <nav class="nav-links" id="navLinks" aria-label="Navigasi utama">
+      <a href="#lowongan">Lowongan</a>
+      <a href="#tips">Tips karier</a>
+      <a href="#faq">FAQ</a>
+      <a href="#tentang">Tentang</a>
+    </nav>
+
+    <div class="nav-actions">
+      <button class="saved-pill" id="savedBtn" type="button" aria-label="Lihat lowongan tersimpan">
+        <span class="label">Tersimpan</span>
+        <svg class="bm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+        <span class="saved-count" id="savedCount">0</span>
+      </button>
+      <div class="guest-actions" id="guestActions">
+        <button class="btn btn-ghost btn-sm" id="loginBtn" type="button" data-action="open-auth" data-mode="login">Masuk</button>
+        <button class="btn btn-navy btn-sm" id="registerBtn" type="button" data-action="open-auth" data-mode="register">Daftar gratis</button>
+      </div>
+      <div class="user-menu" id="userMenu" hidden>
+        <button class="btn-me" id="meBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="meMenu">
+          <span class="me-avatar" id="meAvatar" aria-hidden="true"></span>
+          <span class="me-name" id="meName"></span>
+          <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="me-menu" id="meMenu" role="menu" aria-labelledby="meBtn" hidden></div>
+      </div>
+      <button class="icon-btn menu-toggle" id="menuBtn" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="navLinks">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<!-- ============ HERO ============ -->
+<section class="hero" aria-labelledby="heroTitle">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow">Untuk fresh graduate D3/S1</span>
+      <h1 id="heroTitle">Temukan kerja yang <em>sesuai jurusanmu</em></h1>
+      <p class="lead">KarirMaju menampilkan lowongan dengan syarat jurusan, IPK, dan gaji yang jelas, jadi kamu bisa melamar dengan percaya diri.</p>
+      <div class="hero-cta">
+        <a href="#lowongan" class="btn btn-amber">Cari lowongan</a>
+        <button type="button" class="btn btn-outline" data-action="check-match">Cek lowongan yang cocok</button>
+      </div>
+      <ul class="hero-checks">
+        <li><span class="check" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>Syarat jelas</li>
+        <li><span class="check" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>Gaji transparan</li>
+        <li><span class="check" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>Sesuai jurusan</li>
+      </ul>
+      <div class="hero-stats" aria-label="Ringkasan KarirMaju">
+        <div><b data-count="jobs">0</b><span>lowongan aktif</span></div>
+        <div><b data-count="cos">0</b><span>perusahaan merekrut</span></div>
+        <div><b data-count="majors">0</b><span>jurusan diterima</span></div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="featured">
+        <div class="featured-head"><span>LOWONGAN PILIHAN</span><span id="featuredCount">3 POSISI</span></div>
+        <div class="featured-list" id="featuredList" aria-busy="true"></div>
+        <div class="featured-foot"><span id="totalJobs">Memuat…</span><a href="#lowongan">Lihat semua →</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ KEUNGGULAN ============ -->
+<section class="features" aria-label="Keunggulan KarirMaju">
+  <div class="container feature-grid">
+    <article class="card feature reveal">
+      <div class="icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg></div>
+      <h3>Sesuai jurusan</h3>
+      <p>Filter lowongan berdasarkan program studimu agar tidak membuang waktu.</p>
+    </article>
+    <article class="card feature reveal">
+      <div class="icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M8 15l4-5 3 3 4-6"/></svg></div>
+      <h3>IPK jelas</h3>
+      <p>Batas IPK minimal tertulis di setiap kartu, dan kami tandai lowongan yang cocok dengan IPK-mu.</p>
+    </article>
+    <article class="card feature reveal">
+      <div class="icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg></div>
+      <h3>Gaji transparan</h3>
+      <p>Kisaran gaji ditampilkan terbuka dan bisa diurutkan, jadi kamu mudah membandingkan.</p>
+    </article>
+  </div>
+</section>
+
+<!-- ============ PERUSAHAAN ============ -->
+<section class="companies" id="perusahaan-list" aria-labelledby="coListTitle">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Perusahaan</span>
+      <h2 id="coListTitle">Perusahaan yang sedang merekrut</h2>
+      <p>Klik perusahaan untuk melihat semua lowongannya.</p>
+    </div>
+    <div class="co-grid" id="coGrid"></div>
+  </div>
+</section>
+
+<!-- ============ DAFTAR LOWONGAN ============ -->
+<section id="lowongan" style="padding-top:40px" aria-labelledby="lowonganTitle">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Lowongan</span>
+      <h2 id="lowonganTitle">Lowongan terbaru untukmu</h2>
+      <p>Pilih bidang, cari posisi, lalu simpan lowongan yang cocok dengan jurusanmu.</p>
+    </div>
+
+    <form class="toolbar" id="filters" role="search" aria-label="Filter lowongan">
+      <div class="field">
+        <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <label class="sr-only" for="q">Cari posisi, perusahaan, atau jurusan</label>
+        <input id="q" type="search" placeholder="Cari posisi, perusahaan, atau jurusan" autocomplete="off" enterkeyhint="search">
+        <kbd aria-hidden="true">/</kbd>
+      </div>
+      <div class="field select">
+        <label class="sr-only" for="fLokasi">Lokasi</label>
+        <select id="fLokasi"></select>
+      </div>
+      <div class="field select">
+        <label class="sr-only" for="fJurusan">Jurusan</label>
+        <select id="fJurusan"></select>
+      </div>
+      <div class="field select">
+        <label class="sr-only" for="fLevel">Tingkat pengalaman</label>
+        <select id="fLevel"></select>
+      </div>
+      <div class="field select">
+        <label class="sr-only" for="fSort">Urutkan</label>
+        <select id="fSort">
+          <option value="new">Terbaru</option>
+          <option value="salary">Gaji tertinggi</option>
+          <option value="deadline">Segera ditutup</option>
+          <option value="ipk">IPK minimal terendah</option>
+        </select>
+      </div>
+    </form>
+
+    <div class="chips" id="cats" role="group" aria-label="Kategori pekerjaan"></div>
+
+    <div class="result-bar">
+      <span id="resultCount" aria-live="polite"></span>
+      <button type="button" class="link-btn" data-action="reset" id="resetBtn" hidden>Reset filter</button>
+    </div>
+    <div class="banner" id="savedBanner" hidden>
+      Menampilkan lowongan tersimpan saja.
+      <button type="button" data-action="show-all">Tampilkan semua</button>
+    </div>
+    <div class="banner" id="coBanner" hidden></div>
+    <div class="banner info" id="profileHint" hidden></div>
+
+    <div class="job-grid" id="jobGrid" aria-busy="true"></div>
+    <div class="more-wrap"><button type="button" class="btn btn-ghost" id="moreBtn" data-action="more" hidden></button></div>
+  </div>
+</section>
+
+<!-- ============ TIPS KARIER ============ -->
+<section class="tips" id="tips" aria-labelledby="tipsTitle">
+  <div class="container">
+    <span class="eyebrow">Tips karier</span>
+    <h2 id="tipsTitle" style="font-size:clamp(1.8rem,3.6vw,2.5rem);margin-bottom:10px">Persiapan singkat sebelum kamu melamar</h2>
+    <p style="color:var(--muted);font-size:.95rem">Tiga hal yang paling sering membuat lamaran pertama lebih kuat.</p>
+    <div class="tips-grid" id="tipsGrid"></div>
+  </div>
+</section>
+
+<!-- ============ UNTUK PERUSAHAAN ============ -->
+<section id="perusahaan" aria-labelledby="coTitle" style="padding-bottom:0">
+  <div class="container">
+    <div class="for-co">
+      <div style="position:relative;z-index:1">
+        <span class="eyebrow">Untuk perusahaan</span>
+        <h2 id="coTitle">Temukan fresh graduate yang sesuai kebutuhanmu</h2>
+        <p>Pasang lowongan gratis dengan syarat jurusan, IPK, dan gaji yang jelas. Kandidat yang membuka lowonganmu sudah tahu mereka memenuhi syarat.</p>
+        <div class="cta">
+          <button type="button" class="btn btn-amber" data-action="open-auth" data-mode="register" data-role="company">Daftarkan perusahaan</button>
+          <button type="button" class="btn btn-outline" data-action="open-auth" data-mode="login">Masuk sebagai perusahaan</button>
+        </div>
+      </div>
+      <ul>
+        <li><span class="num">1</span><div><b>Daftar &amp; verifikasi</b>Admin KarirMaju memeriksa profil perusahaanmu.</div></li>
+        <li><span class="num">2</span><div><b>Pasang lowongan</b>Isi gaji, IPK minimal, dan jurusan yang diterima.</div></li>
+        <li><span class="num">3</span><div><b>Tayang &amp; pantau</b>Lihat jumlah dilihat, disimpan, dan klik lamar di dashboard.</div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="faq" id="faq" aria-labelledby="faqTitle">
+  <div class="container faq-grid">
+    <div class="faq-intro">
+      <span class="eyebrow">FAQ</span>
+      <h2 id="faqTitle">Pertanyaan yang sering diajukan</h2>
+      <p>Belum menemukan jawabannya? Hubungi tim kami lewat halaman Tentang.</p>
+    </div>
+    <div class="faq-list">
+      <details>
+        <summary>Apakah KarirMaju gratis untuk pencari kerja?</summary>
+        <p>Ya. Kamu bisa mencari, menyaring, menyimpan, dan melamar lowongan tanpa biaya. Lamaran dikirim langsung ke perusahaan, dan statusnya bisa kamu pantau di menu “Lamaran saya”.</p>
+      </details>
+      <details>
+        <summary>Bagaimana cara KarirMaju menandai lowongan yang cocok?</summary>
+        <p>Setelah kamu mengisi jurusan dan IPK di profil, setiap kartu menampilkan apakah jurusan dan IPK-mu memenuhi syarat minimal lowongan tersebut.</p>
+      </details>
+      <details>
+        <summary>Apakah lowongan tersimpan hilang saat browser ditutup?</summary>
+        <p>Tidak. Lowongan tersimpan disimpan di perangkatmu, jadi tetap ada saat kamu kembali dengan browser yang sama.</p>
+      </details>
+      <details>
+        <summary>Saya lulusan D3, apakah bisa melamar?</summary>
+        <p>Bisa, selama jurusan dan IPK-mu sesuai syarat di lowongan. Baca bagian persyaratan di detail lowongan untuk memastikan.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TENTANG ============ -->
+<section class="about" id="tentang" aria-labelledby="aboutTitle">
+  <div class="container about-grid">
+    <div>
+      <span class="eyebrow">Tentang KarirMaju</span>
+      <h2 id="aboutTitle">Pekerjaan layak dimulai dari informasi yang jelas</h2>
+      <p>KarirMaju dibuat untuk membantu fresh graduate menemukan pekerjaan yang sesuai jurusan, IPK, dan harapan gaji.</p>
+      <span class="sdg">SDG 8 · Pekerjaan Layak dan Pertumbuhan Ekonomi</span>
+    </div>
+    <div class="about-cards">
+      <div class="card about-item">
+        <div class="icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M5 12h9M5 17h6"/></svg></div>
+        <div><strong>Syarat jurusan dan IPK tertulis jelas</strong><small>Kamu tahu sebelum melamar apakah kamu memenuhi syarat.</small></div>
+      </div>
+      <div class="card about-item">
+        <div class="icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg></div>
+        <div><strong>Kisaran gaji terbuka di setiap lowongan</strong><small>Bandingkan tawaran dengan mudah, tanpa tebak-tebakan.</small></div>
+      </div>
+      <div class="card about-item">
+        <div class="icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg></div>
+        <div><strong>Tanda “cocok” berdasarkan profilmu</strong><small>Isi jurusan dan IPK sekali, lalu lihat lowongan yang benar-benar terbuka untukmu.</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a href="#top" class="logo"><span class="logo-mark" aria-hidden="true">K</span>KarirMaju</a>
+        <p class="foot-project">Perancangan Website KarirMaju: Website Informasi Kerja dan Pengembangan Karier untuk Mendukung Pekerjaan Layak (SDG 8)</p>
+        <span class="foot-sdg">SDG 8 · Pekerjaan Layak dan Pertumbuhan Ekonomi</span>
+        <h4 style="margin-top:26px">JELAJAHI</h4>
+        <ul class="foot-nav">
+          <li><a href="#top">Beranda</a></li>
+          <li><a href="#lowongan">Lowongan</a></li>
+          <li><a href="#tips">Tips karier</a></li>
+          <li><a href="#perusahaan">Untuk perusahaan</a></li>
+          <li><a href="#faq">FAQ</a></li>
+          <li><a href="#tentang">Tentang</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>DISUSUN OLEH · KELOMPOK 1</h4>
+        <ul class="members" aria-label="Anggota Kelompok 1">
+          <li><span class="mono">20240801381</span>Stedi Febrianto Kurniawan</li>
+          <li><span class="mono">20240801304</span>Mohammad Jadid</li>
+          <li><span class="mono">20250803120</span>Wahyu Agung Pratama</li>
+          <li><span class="mono">20220801373</span>Yosef Valentino</li>
+        </ul>
+      </div>
+      <div>
+        <h4>DOSEN PENGAMPU</h4>
+        <div class="lecturer">
+          <span class="lecturer-mark" aria-hidden="true">FA</span>
+          <div><strong>Dr. Fransiskus Adikara, S.Kom., MMSI</strong><small>8600</small></div>
+        </div>
+        <h4 style="margin-top:26px">INSTITUSI</h4>
+        <p class="foot-inst">Program Studi Teknik Informatika<br>Universitas Esa Unggul</p>
+      </div>
+    </div>
+    <div class="foot-bottom"><span>© <span id="year">2026</span> KarirMaju · Kelompok 1</span><span>Program Studi Teknik Informatika · Universitas Esa Unggul · 2026</span></div>
+  </div>
+</footer>
+
+<button class="to-top" id="toTop" type="button" aria-label="Kembali ke atas"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+
+<!-- ============ DIALOG: DETAIL LOWONGAN ============ -->
+<dialog id="coDialog" class="wide" aria-labelledby="coTitle">
+  <div class="dlg" id="coDlgBody"></div>
+</dialog>
+
+<dialog id="jobDialog" aria-labelledby="dTitle">
+  <div class="dlg" id="jobDlgBody"></div>
+</dialog>
+
+<!-- ============ DIALOG: ARTIKEL TIPS ============ -->
+<dialog id="tipDialog" class="wide" aria-labelledby="tipTitle">
+  <div class="dlg" id="tipDlgBody"></div>
+</dialog>
+
+<!-- ============ DIALOG: MASUK / DAFTAR ============ -->
+<dialog id="authDialog" aria-labelledby="authTitle">
+  <div class="dlg">
+    <button class="dlg-close" type="button" data-action="close" aria-label="Tutup">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <h2 id="authTitle">Masuk ke KarirMaju</h2>
+    <p class="sub" id="authSub">Simpan lowongan dan kelola profilmu.</p>
+
+    <div class="tabs" role="tablist" id="authTabs" aria-label="Pilih masuk atau daftar">
+      <button type="button" role="tab" id="tabLogin" aria-selected="true" aria-controls="authForm">Masuk</button>
+      <button type="button" role="tab" id="tabRegister" aria-selected="false" aria-controls="authForm" tabindex="-1">Daftar</button>
+    </div>
+
+    <form class="form" id="authForm" novalidate role="tabpanel">
+      <fieldset class="role-pick" id="roleRow" hidden>
+        <legend>Daftar sebagai</legend>
+        <label><input type="radio" name="regRole" value="seeker" checked>
+          <span><b>Pencari kerja</b><small>Cari &amp; simpan lowongan</small></span></label>
+        <label><input type="radio" name="regRole" value="company">
+          <span><b>Perusahaan</b><small>Pasang lowongan</small></span></label>
+      </fieldset>
+      <div class="form-row" id="coRow" hidden>
+        <label for="aCo">Nama perusahaan</label>
+        <input class="input" type="text" id="aCo" placeholder="mis. PT Maju Bersama" autocomplete="organization" aria-describedby="aCoErr">
+        <p class="err" id="aCoErr"></p>
+      </div>
+      <div class="form-2" id="coRow2" hidden>
+        <div class="form-row">
+          <label for="aCoCity">Kota</label>
+          <input class="input" type="text" id="aCoCity" placeholder="mis. Jakarta" aria-describedby="aCoCityErr">
+          <p class="err" id="aCoCityErr"></p>
+        </div>
+        <div class="form-row">
+          <label for="aCoInd">Industri <span style="font-weight:400;color:var(--muted)">(opsional)</span></label>
+          <input class="input" type="text" id="aCoInd" placeholder="mis. Teknologi">
+        </div>
+      </div>
+      <div class="form-row" id="nameRow" hidden>
+        <label for="aName" id="aNameLbl">Nama lengkap</label>
+        <input class="input" type="text" id="aName" placeholder="Nama sesuai KTP/ijazah" autocomplete="name" aria-describedby="aNameErr">
+        <p class="err" id="aNameErr"></p>
+      </div>
+      <div class="form-row">
+        <label for="aEmail">Email</label>
+        <input class="input" type="email" id="aEmail" placeholder="nama@email.com" autocomplete="email" aria-describedby="aEmailErr">
+        <p class="err" id="aEmailErr"></p>
+      </div>
+      <div class="form-2" id="eduRow" hidden>
+        <div class="form-row">
+          <label for="aMajor">Jurusan</label>
+          <div class="field select"><select id="aMajor"></select></div>
+        </div>
+        <div class="form-row">
+          <label for="aIpk">IPK</label>
+          <input class="input" type="text" inputmode="decimal" id="aIpk" placeholder="mis. 3,25" aria-describedby="aIpkErr">
+          <p class="err" id="aIpkErr"></p>
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="aPass">Kata sandi</label>
+        <div class="pw">
+          <input class="input" type="password" id="aPass" placeholder="Minimal 8 karakter" autocomplete="current-password" aria-describedby="aPassErr">
+          <button type="button" id="pwToggle" aria-label="Tampilkan kata sandi" aria-pressed="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <p class="err" id="aPassErr"></p>
+      </div>
+      <p class="form-msg" id="authMsg" role="alert" hidden></p>
+      <button class="btn btn-navy btn-block" type="submit" id="authSubmit">Masuk</button>
+      <p class="form-switch" id="authSwitch"></p>
+    </form>
+    <div class="demo-box" id="demoBox">
+      <p><b>Akun demo untuk presentasi</b> · <span id="demoHint">masuk tanpa kata sandi</span></p>
+      <div class="demo-btns">
+        <button type="button" data-action="demo" data-demo="seeker">Pencari kerja</button>
+        <button type="button" data-action="demo" data-demo="company">Perusahaan</button>
+        <button type="button" data-action="demo" data-demo="admin">Admin</button>
+      </div>
+    </div>
+    <p class="note" id="authNote">Akun & data tersimpan aman di Firebase (Google). Kata sandi tidak pernah kami lihat.</p>
+  </div>
+</dialog>
+
+<!-- ============ DIALOG: KIRIM LAMARAN ============ -->
+<dialog id="applyDialog" aria-labelledby="apTitle">
+  <div class="dlg" id="applyBody"></div>
+</dialog>
+
+<!-- ============ DIALOG: LAMARAN SAYA ============ -->
+<dialog id="appsDialog" aria-labelledby="appsTitle">
+  <div class="dlg">
+    <button class="dlg-close" type="button" data-action="close" aria-label="Tutup">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <h2 id="appsTitle">Lamaran saya</h2>
+    <p class="sub">Status diperbarui langsung oleh perusahaan.</p>
+    <ul class="app-list" id="appsList"></ul>
+  </div>
+</dialog>
+
+<!-- ============ DIALOG: PROFIL ============ -->
+<dialog id="profileDialog" aria-labelledby="profileTitle">
+  <div class="dlg">
+    <button class="dlg-close" type="button" data-action="close" aria-label="Tutup">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="profile-hero">
+      <span class="me-avatar xl" id="pAvatar" aria-hidden="true"></span>
+      <div>
+        <h2 id="profileTitle"></h2>
+        <p class="sub" id="pEmail"></p>
+      </div>
+    </div>
+
+    <div class="p-stats">
+      <button type="button" data-action="show-saved"><b id="pSavedN">0</b><span>Lowongan tersimpan</span></button>
+      <button type="button" data-action="show-match"><b id="pMatchN">–</b><span>Lowongan cocok</span></button>
+    </div>
+
+    <div class="progress" id="pProgress">
+      <div class="progress-top"><span>Kelengkapan profil</span><b id="pPct"></b></div>
+      <div class="progress-bar"><i id="pBar"></i></div>
+      <p id="pTodo"></p>
+    </div>
+
+    <h3 class="dlg-label">Data diri</h3>
+    <form class="form" id="profileForm" novalidate>
+      <div class="form-row">
+        <label for="pNameIn">Nama lengkap</label>
+        <input class="input" type="text" id="pNameIn" autocomplete="name" aria-describedby="pNameInErr">
+        <p class="err" id="pNameInErr"></p>
+      </div>
+      <div class="form-2">
+        <div class="form-row">
+          <label for="pMajor">Jurusan</label>
+          <div class="field select"><select id="pMajor"></select></div>
+        </div>
+        <div class="form-row">
+          <label for="pIpk">IPK</label>
+          <input class="input" type="text" inputmode="decimal" id="pIpk" placeholder="mis. 3,25" aria-describedby="pIpkErr">
+          <p class="err" id="pIpkErr"></p>
+        </div>
+      </div>
+      <button class="btn btn-navy btn-block" type="submit">Simpan perubahan</button>
+    </form>
+
+    <h3 class="dlg-label">Lowongan tersimpan</h3>
+    <ul class="mini-list" id="pSaved"></ul>
+
+    <div class="p-foot">
+      <span>Data profil disimpan di perangkat ini.</span>
+      <button type="button" class="link-danger" data-action="logout">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        Keluar
+      </button>
+    </div>
+  </div>
+</dialog>
+
+<button class="to-top" id="toTop" type="button" aria-label="Kembali ke atas">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/firebase-config.js"></script>
+<script src="js/db.js"></script>
+<script src="js/password.js"></script>
+<script>
+'use strict';
+// Tunggu data siap (mode lokal: langsung; Firebase: setelah sesi & data pertama terbaca)
+DB.ready.then(() => {
+/* =========================================================
+   1) DATA
+   Semua data (lowongan, perusahaan, akun, tips, data master)
+   datang dari js/db.js — lapisan data bersama untuk keempat role.
+   Saat Firebase siap, cukup fungsi di db.js yang diganti.
+   ========================================================= */
+const MASTER = DB.master();
+const CATEGORIES = ['Semua', ...MASTER.categories];
+const LEVELS = MASTER.levels;
+const TIPS = DB.tips().filter(t => t.published);
+const PAGE_SIZE = 6;
+
+/* =========================================================
+   2) LAPISAN DATA (API)
+   ========================================================= */
+const api = {
+  async listJobs(){
+    await new Promise(r => setTimeout(r, 350)); // simulasi jaringan
+    return DB.publicJobs().map(normalizeJob);
+  }
+};
+
+const DAY = 86400000;
+function normalizeJob(j){
+  return {
+    ...j,
+    lokasi: j.mode === 'Remote' ? 'Remote' : j.city,
+    postedAt: new Date(j.postedAt),
+    closesAt: new Date(j.closesAt)
+  };
+}
+
+/* =========================================================
+   3) UTIL
+   ========================================================= */
+const $  = (s, el=document) => el.querySelector(s);
+const $$ = (s, el=document) => [...el.querySelectorAll(s)];
+const store = {
+  get(k, fallback){ try { const v = localStorage.getItem(k); return v == null ? fallback : JSON.parse(v); } catch(e){ return fallback; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = n => String(n).replace('.', ',');
+const fmtIpk = n => n.toFixed(2).replace('.', ',');
+const fmtGaji = j => `Rp ${num(j.gajiMin)}–${num(j.gajiMax)} jt`;
+const place = j => j.mode === 'Remote' ? 'Remote' : `${j.city} · ${j.mode}`;
+const initial = name => name.replace(/^(PT|CV|KAP)\s+/i,'').charAt(0).toUpperCase();
+const initials = name => name.trim().split(/\s+/).slice(0,2).map(w => w[0]).join('').toUpperCase() || '?';
+// Identitas perusahaan: warna merek untuk logo inisial & aksen kartu
+const coOf = j => DB.company(j.companyId) || {};
+const coStyle = j => coOf(j).color ? ` style="--co:${esc(coOf(j).color)}"` : '';
+const avatar = j => `<span class="avatar" aria-hidden="true"${coStyle(j)}>${initial(j.company)}</span>`;
+const parseIpk = v => { const s = String(v).trim().replace(',', '.'); if (!s) return null; const n = Number(s); return Number.isFinite(n) ? n : NaN; };
+const daysBetween = (a, b) => Math.round((b - a) / DAY);
+function postedLabel(j){
+  const d = daysBetween(j.postedAt, Date.now());
+  return d <= 0 ? 'Diposting hari ini' : d === 1 ? 'Diposting kemarin' : `Diposting ${d} hari lalu`;
+}
+function closesLabel(j){
+  const d = daysBetween(Date.now(), j.closesAt);
+  return d <= 0 ? 'Ditutup hari ini' : `Tutup dalam ${d} hari`;
+}
+const isUrgent = j => daysBetween(Date.now(), j.closesAt) <= 5;
+const isNew = j => daysBetween(j.postedAt, Date.now()) <= 2;
+const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+
+const ICON = {
+  arrow:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>',
+  bookmark:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
+  close:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  link:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>',
+  ok:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>',
+  info:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>'
+};
+
+let toastTimer;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+/* =========================================================
+   4) STATE
+   ========================================================= */
+const DEFAULT_FILTERS = { q:'', lokasi:'', jurusan:'', level:'', kategori:'Semua', company:'', sort:'new' };
+const state = { ...DEFAULT_FILTERS, savedOnly:false, matchOnly:false, limit:PAGE_SIZE };
+let JOBS = [];
+let loading = true;
+let loadError = false;
+let openJobId = null;
+/* Akun aktif (role apa pun) dan profil pencari kerja.
+   account: null = pengunjung · role seeker/company/admin
+   profile: hanya terisi untuk pencari kerja (dipakai fitur kecocokan) */
+let account = DB.me();
+let profile = account && account.role === 'seeker' ? account : null;
+
+/* Lowongan tersimpan: per akun pencari kerja di DB, atau di browser untuk pengunjung */
+const saved = new Set();
+function loadSaved(){
+  saved.clear();
+  (profile ? DB.getSaved(profile.id) : store.get('km_saved', [])).forEach(id => saved.add(Number(id)));
+}
+function persistSaved(){
+  if (profile) DB.setSaved(profile.id, [...saved]); else store.set('km_saved', [...saved]);
+}
+loadSaved();
+
+const hasCriteria = () => !!(profile && (profile.jurusan || profile.ipk != null));
+
+/* Kecocokan lowongan dengan profil */
+function matchOf(j){
+  if (!hasCriteria()) return null;
+  const majorOk = !profile.jurusan || j.jurusan.includes(profile.jurusan);
+  const ipkOk = profile.ipk == null || profile.ipk >= j.ipk;
+  return { ok: majorOk && ipkOk, majorOk, ipkOk };
+}
+function matchHtml(j){
+  const m = matchOf(j); if (!m) return '';
+  if (m.ok) return `<div class="match ok">${ICON.ok}Cocok dengan profilmu</div>`;
+  const why = !m.majorOk && !m.ipkOk ? 'Jurusan dan IPK belum sesuai'
+            : !m.majorOk ? 'Jurusanmu belum termasuk'
+            : `IPK minimal ${fmtIpk(j.ipk)}, IPK-mu ${fmtIpk(profile.ipk)}`;
+  return `<div class="match no">${ICON.info}${esc(why)}</div>`;
+}
+
+/* =========================================================
+   5) FILTER, URUTAN, URL
+   ========================================================= */
+function filtered(){
+  const q = state.q.trim().toLowerCase();
+  return JOBS.filter(j =>
+    (!state.savedOnly || saved.has(j.id)) &&
+    (!state.matchOnly || (matchOf(j) || {}).ok) &&
+    (state.kategori === 'Semua' || j.kategori === state.kategori) &&
+    (!state.lokasi  || j.lokasi === state.lokasi) &&
+    (!state.jurusan || j.jurusan.includes(state.jurusan)) &&
+    (!state.level   || j.level === state.level) &&
+    (!state.company || j.companyId === state.company) &&
+    (!q || [j.title, j.company, j.kategori, j.city, ...j.jurusan, ...(j.skills || [])].some(v => v.toLowerCase().includes(q)))
+  );
+}
+const SORTERS = {
+  new:      (a,b) => b.postedAt - a.postedAt,
+  salary:   (a,b) => b.gajiMax - a.gajiMax || b.gajiMin - a.gajiMin,
+  deadline: (a,b) => a.closesAt - b.closesAt,
+  ipk:      (a,b) => a.ipk - b.ipk || b.postedAt - a.postedAt
+};
+const isDirty = () => Object.keys(DEFAULT_FILTERS).some(k => k !== 'sort' && state[k] !== DEFAULT_FILTERS[k]) || state.matchOnly;
+
+function readURL(){
+  const p = new URLSearchParams(location.search);
+  state.q = p.get('q') || '';
+  state.lokasi = p.get('lokasi') || '';
+  state.jurusan = p.get('jurusan') || '';
+  state.level = p.get('level') || '';
+  const kat = p.get('kat'); state.kategori = CATEGORIES.includes(kat) ? kat : 'Semua';
+  state.company = p.get('co') || '';
+  const urut = p.get('urut'); state.sort = SORTERS[urut] ? urut : 'new';
+  return p.get('job');
+}
+function syncURL(){
+  const p = new URLSearchParams();
+  if (state.q) p.set('q', state.q);
+  if (state.lokasi) p.set('lokasi', state.lokasi);
+  if (state.jurusan) p.set('jurusan', state.jurusan);
+  if (state.level) p.set('level', state.level);
+  if (state.kategori !== 'Semua') p.set('kat', state.kategori);
+  if (state.company) p.set('co', state.company);
+  if (state.sort !== 'new') p.set('urut', state.sort);
+  if (openJobId) p.set('job', openJobId);
+  const qs = p.toString();
+  try { history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash); } catch(e){}
+}
+
+/* =========================================================
+   6) RENDER
+   ========================================================= */
+function renderFeatured(){
+  // Dipilih admin (★ di panel moderasi); bila kurang dari 3, diisi lowongan terbaru
+  const picks = JOBS.filter(j => j.featured).slice(0, 3);
+  JOBS.slice().sort(SORTERS.new).forEach(j => { if (picks.length < 3 && !picks.includes(j)) picks.push(j); });
+  $('#featuredCount').textContent = `${picks.length} POSISI`;
+  $('#featuredList').innerHTML = picks.length ? picks.map((j, i) => {
+    const badge = j.level === 'Fresh graduate' ? 'Fresh grad' : j.level === 'Management Trainee' ? 'Trainee' : j.level;
+    const chip = i === 0 ? `IPK ${fmtIpk(j.ipk)}` : i === 1 ? badge : j.mode;
+    return `<button type="button" class="f-row" data-action="open-job" data-id="${j.id}">
+      ${avatar(j)}
+      <span><strong>${esc(j.title)}</strong><small>${esc(j.company)} · ${esc(j.city)}</small></span>
+      <span class="chip ${i===0?'chip-ipk':'chip-level'}">${esc(chip)}</span>
+    </button>`;
+  }).join('') : '<p style="font-size:.84rem;color:var(--muted);padding:12px 4px">Belum ada lowongan yang tayang.</p>';
+  $('#featuredList').removeAttribute('aria-busy');
+  $('#totalJobs').textContent = `${JOBS.length} lowongan aktif`;
+  renderCompanies(); renderCounters();
+}
+
+function buildFilters(){
+  const uniq = arr => [...new Set(arr)].sort((a,b) => a.localeCompare(b,'id'));
+  const lokasi = uniq(JOBS.map(j => j.lokasi));
+  const jurusan = uniq(JOBS.flatMap(j => j.jurusan));
+  const opts = (list, first) => `<option value="">${first}</option>` + list.map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join('');
+  $('#fLokasi').innerHTML  = opts(lokasi, 'Semua lokasi');
+  $('#fJurusan').innerHTML = opts(jurusan, 'Semua jurusan');
+  $('#fLevel').innerHTML   = opts(LEVELS, 'Semua pengalaman');
+  const allMajors = uniq([...DB.master().majors, ...jurusan]);
+  $('#aMajor').innerHTML   = opts(allMajors, 'Pilih jurusan');
+  $('#pMajor').innerHTML   = opts(allMajors, 'Pilih jurusan');
+
+  // Kategori dibuat sekali; selanjutnya hanya atributnya yang diperbarui (fokus keyboard tidak hilang)
+  $('#cats').innerHTML = CATEGORIES.map(c => {
+    const n = c === 'Semua' ? JOBS.length : JOBS.filter(j => j.kategori === c).length;
+    return `<button type="button" class="cat" data-action="cat" data-cat="${c}" aria-pressed="false">${c} <span class="n">${n}</span></button>`;
+  }).join('') +
+  `<span class="divider" id="matchDivider" hidden></span>
+   <button type="button" class="cat match" id="matchBtn" data-action="match" aria-pressed="false" hidden>${ICON.ok} Cocok untukku <span class="n" id="matchCount"></span></button>`;
+}
+
+function syncControls(){
+  const setSel = (sel, v) => { const el = $(sel); el.value = v; if (el.value !== v) el.value = ''; };
+  $('#q').value = state.q;
+  setSel('#fLokasi', state.lokasi); state.lokasi = $('#fLokasi').value;
+  setSel('#fJurusan', state.jurusan); state.jurusan = $('#fJurusan').value;
+  setSel('#fLevel', state.level); state.level = $('#fLevel').value;
+  $('#fSort').value = state.sort;
+}
+
+function card(j, i){
+  const isSaved = saved.has(j.id);
+  const mine = profile && profile.jurusan;
+  const skills = j.skills || [];
+  return `<article class="card job" data-job="${j.id}" style="animation-delay:${Math.min(i,5)*40}ms;${coOf(j).color ? '--co:' + esc(coOf(j).color) : ''}" aria-labelledby="jt-${j.id}">
+    <div class="job-top">
+      ${avatar(j)}
+      <div>
+        <h3 class="job-h"><button type="button" class="job-title" id="jt-${j.id}" data-action="open-job" data-id="${j.id}">${esc(j.title)}</button></h3>
+        <div class="job-meta">${esc(j.company)} · ${esc(place(j))}</div>
+      </div>
+      ${isNew(j) ? '<span class="chip chip-new">Baru</span>' : ''}
+    </div>
+    <div class="salary">${fmtGaji(j)} <span class="per">/bulan</span></div>
+    <div class="job-tags">
+      <span class="chip chip-ipk">IPK min ${fmtIpk(j.ipk)}</span>
+      <span class="chip chip-level">${esc(j.level)}</span>
+    </div>
+    ${skills.length ? `<div class="job-skills" aria-label="Skill">${skills.slice(0, 3).map(s => `<span class="chip chip-skill">${esc(s)}</span>`).join('')}${skills.length > 3 ? `<span class="chip chip-more">+${skills.length - 3}</span>` : ''}</div>` : ''}
+    <div class="job-sub">Jurusan yang diterima</div>
+    <div class="job-majors">${j.jurusan.map(m => `<span class="chip chip-major${m===mine?' is-mine':''}">${esc(m)}</span>`).join('')}</div>
+    ${matchHtml(j)}
+    <div class="job-foot"><span>${postedLabel(j)}</span><span class="${isUrgent(j)?'urgent':''}">${closesLabel(j)}</span></div>
+    <div class="job-actions">
+      ${applyBtn(j, true)}
+      ${saveBtn(j, isSaved, true)}
+    </div>
+  </article>`;
+}
+function saveBtn(j, isSaved, small){
+  return `<button type="button" class="btn btn-outline ${small?'btn-sm':''} btn-save" data-action="save" data-id="${j.id}" aria-pressed="${isSaved}" aria-label="Simpan ${esc(j.title)}">${ICON.bookmark}<span>${isSaved ? 'Tersimpan' : 'Simpan'}</span></button>`;
+}
+
+const skeleton = () => Array.from({length:PAGE_SIZE}, () =>
+  `<div class="card job skel" aria-hidden="true"><div class="bar" style="width:70%;height:16px"></div><div class="bar" style="width:45%"></div><div class="bar" style="width:40%;height:22px;margin-top:18px"></div><div class="bar" style="width:85%"></div><div class="bar" style="width:60%"></div><div class="bar" style="width:100%;height:36px;margin-top:18px;border-radius:999px"></div></div>`).join('');
+
+function render(){
+  const grid = $('#jobGrid');
+  if (loading){ grid.innerHTML = skeleton(); $('#resultCount').textContent = 'Memuat lowongan…'; return; }
+  if (loadError){
+    grid.innerHTML = `<div class="empty"><strong>Lowongan gagal dimuat</strong>Periksa koneksi internetmu, lalu coba lagi.<br><button type="button" class="btn btn-navy btn-sm" data-action="retry">Coba lagi</button></div>`;
+    $('#resultCount').textContent = ''; grid.setAttribute('aria-busy','false'); return;
+  }
+  const list = filtered().sort(SORTERS[state.sort]);
+  const shown = list.slice(0, state.limit);
+
+  if (shown.length) grid.innerHTML = shown.map(card).join('');
+  else if (state.savedOnly && !saved.size)
+    grid.innerHTML = `<div class="empty"><strong>Belum ada lowongan tersimpan</strong>Tekan tombol Simpan di kartu lowongan agar mudah ditemukan lagi.<br><button type="button" class="btn btn-navy btn-sm" data-action="show-all">Lihat semua lowongan</button></div>`;
+  else
+    grid.innerHTML = `<div class="empty"><strong>Belum ada lowongan yang cocok</strong>Coba ubah kata kunci atau reset filter.<br><button type="button" class="btn btn-navy btn-sm" data-action="reset">Reset filter</button></div>`;
+  grid.setAttribute('aria-busy','false');
+
+  const rest = list.length - shown.length;
+  $('#moreBtn').hidden = rest <= 0;
+  $('#moreBtn').textContent = `Tampilkan ${Math.min(rest, PAGE_SIZE)} lowongan lagi`;
+
+  $('#resultCount').textContent = list.length === JOBS.length
+    ? `Menampilkan ${shown.length} dari ${JOBS.length} lowongan`
+    : `${list.length} dari ${JOBS.length} lowongan sesuai filter`;
+  $('#resetBtn').hidden = !isDirty();
+  $('#savedBanner').hidden = !state.savedOnly;
+  const fco = state.company && DB.company(state.company);
+  $('#coBanner').hidden = !fco;
+  if (fco) $('#coBanner').innerHTML = `Menampilkan lowongan dari <b>${esc(fco.name)}</b>. <button type="button" data-action="filter-co" data-co="">Tampilkan semua perusahaan</button>`;
+  $$('#coGrid .co-card').forEach(b => b.setAttribute('aria-pressed', b.dataset.co === state.company));
+  $('#savedCount').textContent = saved.size;
+
+  $$('#cats .cat[data-cat]').forEach(b => b.setAttribute('aria-pressed', state.kategori === b.dataset.cat));
+  renderProfileBits();
+  renderMeMenu();
+  syncURL();
+}
+
+function renderProfileBits(){
+  const crit = hasCriteria();
+  $('#matchBtn').hidden = $('#matchDivider').hidden = !crit;
+  if (!crit && state.matchOnly) state.matchOnly = false;
+  $('#matchBtn').setAttribute('aria-pressed', state.matchOnly);
+  if (crit) $('#matchCount').textContent = JOBS.filter(j => matchOf(j).ok).length;
+
+  const hint = $('#profileHint');
+  if (crit || store.get('km_hint_off', false)) { hint.hidden = true; return; }
+  hint.hidden = false;
+  hint.innerHTML = profile
+    ? `${ICON.info} Lengkapi jurusan dan IPK di profilmu untuk melihat lowongan yang cocok. <button type="button" data-action="open-profile">Lengkapi profil</button>`
+    : `${ICON.info} Isi jurusan dan IPK, lalu lihat lowongan mana yang cocok untukmu. <button type="button" data-action="open-auth" data-mode="register">Buat profil</button>`;
+}
+
+function renderTips(){
+  $('#tipsGrid').innerHTML = TIPS.map((t, i) => `<article class="card tip reveal">
+    <span class="num">${String(i+1).padStart(2,'0')}<small>${t.read} baca</small></span>
+    <h3>${esc(t.title)}</h3>
+    <p>${esc(t.lead)}</p>
+    <button type="button" class="link-btn" data-action="open-tip" data-id="${i}">${t.cta} →</button>
+  </article>`).join('');
+  observeReveal($('#tipsGrid'));
+}
+
+/* =========================================================
+   7) DETAIL LOWONGAN & TIPS (dialog)
+   ========================================================= */
+/* Tab detail lowongan: Deskripsi · Persyaratan · Skill · Benefit (dipakai di detail & form lamar) */
+const BENEFIT_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>';
+function jobInfo(j, p){
+  const skills = j.skills || [], benefits = j.benefits || [];
+  const tabs = [
+    ['desc', 'Deskripsi', null, `<p class="desc">${esc(j.desc)}</p>`],
+    ['req', 'Persyaratan', j.syarat.length, `<ul class="req">${j.syarat.map(s => `<li>${esc(s)}</li>`).join('')}</ul>`],
+    ['skill', 'Skill', skills.length, skills.length ? `<div class="skill-cloud"${coStyle(j)}>${skills.map(s => `<span class="skill"><i></i>${esc(s)}</span>`).join('')}</div>` : '<p class="desc">Belum dicantumkan perusahaan.</p>'],
+    ['benefit', 'Benefit', benefits.length, benefits.length ? `<div class="benefit-grid">${benefits.map(b => `<div class="benefit">${BENEFIT_ICON}<span>${esc(b)}</span></div>`).join('')}</div>` : '<p class="desc">Belum dicantumkan perusahaan.</p>']
+  ];
+  return `<div class="jinfo">
+    <div class="jtabs" role="tablist" aria-label="Detail lowongan">
+      <span class="ind" aria-hidden="true"></span>
+      ${tabs.map(([k, label, n], i) => `<button type="button" role="tab" id="${p}-t-${k}" aria-controls="${p}-p-${k}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-tab="${k}">${label}${n ? `<span class="n">${n}</span>` : ''}</button>`).join('')}
+    </div>
+    ${tabs.map(([k, , , html], i) => `<div class="jpanel" role="tabpanel" id="${p}-p-${k}" aria-labelledby="${p}-t-${k}" ${i ? 'hidden' : ''}>${html}</div>`).join('')}
+  </div>`;
+}
+function moveInd(tabs){
+  const sel = $('[aria-selected="true"]', tabs), ind = $('.ind', tabs);
+  if (!sel || !ind) return;
+  ind.style.width = sel.offsetWidth + 'px';
+  ind.style.transform = `translateX(${sel.offsetLeft}px)`;
+}
+function initTabs(root){ requestAnimationFrame(() => $$('.jtabs', root).forEach(moveInd)); }
+function selectTab(btn, focus){
+  const tabs = btn.closest('.jtabs'), info = btn.closest('.jinfo');
+  $$('[role="tab"]', tabs).forEach(b => { const on = b === btn; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
+  $$('.jpanel', info).forEach(pn => pn.hidden = pn.id !== btn.getAttribute('aria-controls'));
+  moveInd(tabs);
+  if (focus) btn.focus();
+}
+document.addEventListener('click', e => { const b = e.target.closest('.jtabs [role="tab"]'); if (b) selectTab(b); });
+document.addEventListener('keydown', e => {
+  const b = e.target.closest && e.target.closest('.jtabs [role="tab"]');
+  if (!b || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+  const all = $$('[role="tab"]', b.closest('.jtabs')), i = all.indexOf(b);
+  const next = e.key === 'Home' ? 0 : e.key === 'End' ? all.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + all.length) % all.length;
+  e.preventDefault(); selectTab(all[next], true);
+});
+window.addEventListener('resize', debounce(() => $$('dialog[open] .jtabs').forEach(moveInd), 100));
+
+/* Perusahaan yang sedang merekrut */
+function renderCompanies(){
+  const list =[...new Set(JOBS.map(j => j.companyId))].map(id => DB.company(id)).filter(Boolean)
+    .map(c => ({ c, n: JOBS.filter(j => j.companyId === c.id).length }))
+    .sort((a, b) => b.n - a.n || a.c.name.localeCompare(b.c.name, 'id'));
+  $('#perusahaan-list').hidden = !list.length;
+  $('#coGrid').innerHTML = list.map(({ c, n }) => `
+    <button type="button" class="co-card reveal" style="--co:${esc(c.color || '#1b2f7a')}" data-action="open-co" data-co="${esc(c.id)}" aria-haspopup="dialog" aria-pressed="${state.company === c.id}">
+      <span class="avatar" aria-hidden="true" style="--co:${esc(c.color || '#1b2f7a')}">${initial(c.name)}</span>
+      <span class="ind">${esc(c.industry || '')}</span>
+      <b>${esc(c.name.replace(/^PT\s+/, ''))}</b>
+      <small>${c.tagline ? esc(c.tagline) + '<br>' : ''}${esc(c.city || '')}</small>
+      <span class="open">${n} lowongan ${ICON.arrow}</span>
+    </button>`).join('');
+  observeReveal($('#coGrid'));
+}
+
+/* Dialog perusahaan: profil + semua lowongan yang sedang dibuka */
+function openCompany(id){
+  const c = DB.company(id); if (!c) return;
+  const list = JOBS.filter(j => j.companyId === id).sort(SORTERS.new);
+  const color = esc(c.color || '#1b2f7a');
+  $('#coDlgBody').innerHTML = `
+    <div class="co-hero" style="--co:${color}">
+      <button class="dlg-close" type="button" data-action="close" aria-label="Tutup">${ICON.close}</button>
+      <div class="row">
+        <span class="avatar" aria-hidden="true" style="--co:${color}">${initial(c.name)}</span>
+        <div><span class="ind">${esc(c.industry || '')}</span><h2 id="coTitle">${esc(c.name)}</h2><p class="sub" style="margin:0">${esc(c.tagline || '')}</p></div>
+      </div>
+      ${c.about ? `<p class="about">${esc(c.about)}</p>` : ''}
+      <div class="co-facts">
+        <span>${esc(c.city)}</span>
+        ${c.size ? `<span>${esc(c.size)}</span>` : ''}
+        ${c.founded ? `<span>Berdiri ${esc(c.founded)}</span>` : ''}
+      </div>
+    </div>
+    <div class="co-jobs-h"><h3>Lowongan yang dibuka</h3><small>${list.length} posisi</small></div>
+    <div class="co-jobs" style="--co:${color}">
+      ${list.length ? list.map((j, i) => `
+        <button type="button" class="co-job" data-action="open-job" data-id="${j.id}" style="animation-delay:${Math.min(i, 8) * 35}ms">
+          <b>${esc(j.title)}</b>
+          <span class="sal">${fmtGaji(j)}</span>
+          <span class="meta">${esc(place(j))} · ${closesLabel(j)}</span>
+          <span class="go">Detail ${ICON.arrow}</span>
+          <span class="tags"><span class="chip chip-level">${esc(j.level)}</span><span class="chip chip-ipk">IPK ${fmtIpk(j.ipk)}</span>${(j.skills || []).slice(0, 2).map(s => `<span class="chip chip-skill">${esc(s)}</span>`).join('')}</span>
+        </button>`).join('') : '<p class="desc">Belum ada lowongan yang dibuka.</p>'}
+    </div>
+    ${list.length ? `<div class="co-foot"><button type="button" class="btn btn-ghost" data-action="filter-co" data-co="${esc(c.id)}">Tampilkan di daftar lowongan</button></div>` : ''}`;
+  const d = $('#coDialog');
+  if (!d.open) d.showModal();
+  d.scrollTop = 0;
+}
+
+/* Angka di hero naik perlahan */
+const counted = {};
+function renderCounters(){
+  const vals = { jobs: JOBS.length, cos: new Set(JOBS.map(j => j.companyId)).size, majors: new Set(JOBS.flatMap(j => j.jurusan)).size };
+  $$('[data-count]').forEach(el => {
+    const k = el.dataset.count, to = vals[k], from = counted[k] || 0;
+    if (from === to) return; counted[k] = to;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = to; return; }
+    const t0 = performance.now(), dur = 900;
+    const step = now => { const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(from + (to - from) * e); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}
+
+/* Muncul halus saat digulir */
+const revealer = 'IntersectionObserver' in window
+  ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); revealer.unobserve(e.target); } }), { threshold: .12, rootMargin: '0px 0px -40px 0px' })
+  : null;
+function observeReveal(root = document){
+  $$('.reveal:not(.in)', root).forEach((el, i) => {
+    if (!revealer) return el.classList.add('in');
+    el.style.transitionDelay = (i % 5) * 70 + 'ms';
+    revealer.observe(el);
+  });
+}
+
+function openJob(id){
+  const j = JOBS.find(x => x.id === Number(id)); if (!j) return;
+  const isSaved = saved.has(j.id);
+  if (openJobId !== j.id) DB.track(j.id, 'views'); // statistik "dilihat" untuk dashboard perusahaan
+  const co = coOf(j);
+  $('#jobDlgBody').innerHTML = `
+    <button class="dlg-close" type="button" data-action="close" aria-label="Tutup">${ICON.close}</button>
+    <div class="jd-head">${avatar(j)}<div>
+      <h2 id="dTitle">${esc(j.title)}</h2>
+      <p class="sub">${esc(j.company)} · ${esc(place(j))}</p>
+    </div></div>
+    <div class="jd-stats">
+      <div class="jd-stat"><span>Gaji / bulan</span><b>${fmtGaji(j)}</b></div>
+      <div class="jd-stat"><span>IPK minimal</span><b>${fmtIpk(j.ipk)}</b></div>
+      <div class="jd-stat"><span>Level</span><b>${esc(j.level)}</b></div>
+      <div class="jd-stat"><span>Kategori</span><b>${esc(j.kategori)}</b></div>
+    </div>
+    ${isNew(j) ? '<div class="job-tags"><span class="chip chip-new">Baru diposting</span></div>' : ''}
+    ${matchHtml(j)}
+    <h3 class="dlg-label">Jurusan yang diterima</h3>
+    <div class="job-majors" style="margin-bottom:0">${j.jurusan.map(m => `<span class="chip chip-major">${esc(m)}</span>`).join('')}</div>
+    ${jobInfo(j, 'jd')}
+    ${co.about ? `<div class="jd-co">${avatar(j)}<div><b>${esc(j.company)}</b><small>${esc([co.industry, co.size, co.city].filter(Boolean).join(' · '))}</small><p>${esc(co.about)}</p></div></div>` : ''}
+    <div class="dlg-meta"><span>${postedLabel(j)}</span><span class="${isUrgent(j)?'urgent':''}">${closesLabel(j)}</span></div>
+    <div class="dlg-actions">
+      ${applyBtn(j, false)}
+      ${saveBtn(j, isSaved, false)}
+      <button type="button" class="btn btn-ghost btn-icon" data-action="copy-link" data-id="${j.id}" aria-label="Salin tautan lowongan" title="Salin tautan">${ICON.link}</button>
+    </div>
+    <p class="note">Lamaran dikirim langsung ke ${esc(j.company)} melalui KarirMaju. Statusnya bisa kamu pantau di menu “Lamaran saya”.</p>`;
+  const d = $('#jobDialog');
+  if (!d.open) d.showModal();
+  d.scrollTop = 0;
+  initTabs(d);
+  openJobId = j.id; syncURL();
+}
+
+function openTip(i){
+  const t = TIPS[Number(i)]; if (!t) return;
+  $('#tipDlgBody').innerHTML = `
+    <button class="dlg-close" type="button" data-action="close" aria-label="Tutup">${ICON.close}</button>
+    <span class="eyebrow" style="margin-bottom:10px">Tips karier · ${t.read} baca</span>
+    <h2 id="tipTitle">${esc(t.title)}</h2>
+    <div class="prose" style="margin-top:14px">${t.body}</div>
+    <div class="dlg-actions"><a class="btn btn-navy" href="#lowongan" data-action="close">Cari lowongan sekarang</a></div>`;
+  $('#tipDialog').showModal();
+}
+
+async function copyLink(id){
+  const url = location.href.split(/[?#]/)[0] + '?job=' + id;
+  try { await navigator.clipboard.writeText(url); }
+  catch(e){
+    const ta = Object.assign(document.createElement('textarea'), { value:url });
+    ta.style.cssText = 'position:fixed;opacity:0'; document.body.append(ta); ta.select();
+    try { document.execCommand('copy'); } catch(_){}
+    ta.remove();
+  }
+  toast('Tautan lowongan disalin');
+}
+
+/* =========================================================
+   8) SIMPAN LOWONGAN
+   ========================================================= */
+function toggleSave(id){
+  id = Number(id);
+  if (saved.has(id)) { saved.delete(id); toast('Dihapus dari lowongan tersimpan'); }
+  else { saved.add(id); toast('Lowongan disimpan'); }
+  persistSaved();
+  const on = saved.has(id);
+  $$(`.btn-save[data-id="${id}"]`).forEach(b => {
+    b.setAttribute('aria-pressed', on); $('span', b).textContent = on ? 'Tersimpan' : 'Simpan';
+  });
+  const c = $('#savedCount'); c.textContent = saved.size;
+  c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump');
+  if (state.savedOnly) render(); // daftar berubah hanya di mode "tersimpan"
+  renderMeMenu();
+  if ($('#profileDialog').open) renderProfileDialog();
+}
+
+/* =========================================================
+   9) AKUN (prototipe: profil di localStorage, kata sandi tidak disimpan)
+   ========================================================= */
+let authMode = 'login';
+function setAuthMode(mode){
+  authMode = mode;
+  const reg = mode === 'register';
+  $('#tabLogin').setAttribute('aria-selected', !reg);
+  $('#tabRegister').setAttribute('aria-selected', reg);
+  $('#tabLogin').tabIndex = reg ? -1 : 0;
+  $('#tabRegister').tabIndex = reg ? 0 : -1;
+  $('#authForm').setAttribute('aria-labelledby', reg ? 'tabRegister' : 'tabLogin');
+  $('#roleRow').hidden = !reg; $('#nameRow').hidden = !reg;
+  applyRegRole();
+  $('#authTitle').textContent = reg ? 'Buat akun KarirMaju' : 'Masuk ke KarirMaju';
+  $('#aPass').autocomplete = reg ? 'new-password' : 'current-password';
+  $('#authSwitch').innerHTML = reg
+    ? 'Sudah punya akun? <button type="button" class="link-btn" data-action="auth-mode" data-mode="login">Masuk</button>'
+    : 'Belum punya akun? <button type="button" class="link-btn" data-action="auth-mode" data-mode="register">Daftar</button>';
+  $('#authMsg').hidden = true;
+  clearErrors($('#authForm'));
+}
+const regRole = () => $('input[name="regRole"]:checked').value;
+function applyRegRole(){
+  const reg = authMode === 'register', co = reg && regRole() === 'company';
+  $('#eduRow').hidden = !reg || co;
+  $('#coRow').hidden = $('#coRow2').hidden = !co;
+  $('#aNameLbl').textContent = co ? 'Nama penanggung jawab' : 'Nama lengkap';
+  $('#aName').placeholder = co ? 'mis. Rina Kartika (HRD)' : 'Nama sesuai KTP/ijazah';
+  $('#aEmail').placeholder = co ? 'hrd@perusahaan.com' : 'nama@email.com';
+  $('#authSub').textContent = !reg ? 'Satu pintu masuk untuk pencari kerja, perusahaan, dan admin.'
+    : co ? 'Pasang lowongan setelah perusahaanmu diverifikasi admin.'
+    : 'Isi jurusan dan IPK agar kami bisa menandai lowongan yang cocok.';
+  $('#authSubmit').textContent = !reg ? 'Masuk' : co ? 'Daftarkan perusahaan' : 'Daftar';
+}
+function showAuthMsg(msg){ const m = $('#authMsg'); m.textContent = msg; m.hidden = !msg; }
+
+// Akun demo & catatan menyesuaikan mode database
+function setupAuthExtras(){
+  const roles = DB.demoRoles();
+  $$('#demoBox [data-demo]').forEach(b => b.hidden = !roles.includes(b.dataset.demo));
+  $('#demoBox').hidden = !roles.length;
+  if (DB.mode === 'firebase') {
+    $('#demoHint').textContent = 'akun contoh yang sudah disiapkan';
+    $('#authNote').textContent = 'Akun & data tersimpan aman di Firebase (Google). Kata sandi tidak pernah kami lihat.';
+  }
+}
+
+function openAuth(mode, role){
+  if (role) $(`input[name="regRole"][value="${role}"]`).checked = true;
+  setAuthMode(mode);
+  if (!$('#authDialog').open) $('#authDialog').showModal();
+  setTimeout(() => (mode === 'register' ? (regRole() === 'company' ? $('#aCo') : $('#aName')) : $('#aEmail')).focus(), 30);
+}
+
+function setErr(input, msg){
+  input.setAttribute('aria-invalid', 'true');
+  const e = document.getElementById(input.id + 'Err'); if (e) e.textContent = msg;
+}
+function clearErrors(form){
+  $$('[aria-invalid]', form).forEach(i => i.removeAttribute('aria-invalid'));
+  $$('.err', form).forEach(e => e.textContent = '');
+}
+function validIpk(input){
+  const v = parseIpk(input.value);
+  if (v === null) return { ok:true, value:null };
+  if (Number.isNaN(v) || v < 0 || v > 4) { setErr(input, 'IPK harus angka antara 0 dan 4, misalnya 3,25.'); return { ok:false }; }
+  return { ok:true, value: Math.round(v * 100) / 100 };
+}
+
+/* Kelengkapan profil: nama, email, jurusan, IPK */
+function completeness(){
+  if (!profile) return { pct:0, todo:[] };
+  const todo = [];
+  if (!profile.jurusan) todo.push('jurusan');
+  if (profile.ipk == null) todo.push('IPK');
+  return { pct: Math.round((4 - todo.length) / 4 * 100), todo };
+}
+const matchTotal = () => hasCriteria() ? JOBS.filter(j => matchOf(j).ok).length : null;
+
+const MI = {
+  user:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+  bookmark:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
+  star:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg>',
+  out:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>',
+  warn:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>',
+  lock:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
+};
+
+function updateAuthUI(){
+  $('#guestActions').hidden = !!account;
+  $('#userMenu').hidden = !account;
+  if (!account) { setMeMenu(false); return; }
+  const c = completeness();
+  $('#meAvatar').textContent = initials(account.name);
+  $('#meAvatar').classList.toggle('dot', c.todo.length > 0);
+  $('#meName').textContent = account.name.split(/\s+/)[0];
+  $('#meBtn').setAttribute('aria-label', `Menu akun ${account.name} (${DB.ROLE_LABEL[account.role]})` + (c.todo.length ? ', profil belum lengkap' : ''));
+  renderMeMenu();
+}
+
+function renderMeMenu(){
+  if (!account) return;
+  if (!profile) {
+    // Perusahaan & admin: arahkan ke dashboard masing-masing
+    const isCo = account.role === 'company';
+    const co = isCo ? DB.company(account.companyId) : null;
+    $('#meMenu').innerHTML = `
+      <div class="me-head">
+        <span class="me-avatar lg" aria-hidden="true">${esc(initials(account.name))}</span>
+        <div><strong>${esc(account.name)}</strong><small>${esc(co ? co.name : account.email)}</small></div>
+      </div>
+      <span class="me-role">${DB.ROLE_LABEL[account.role].toUpperCase()}</span>
+      <div class="me-sep" role="separator"></div>
+      <a class="me-item" role="menuitem" href="${DB.HOME[account.role]}">${isCo ? MI.user : MI.star}${isCo ? 'Dashboard perusahaan' : 'Panel admin'}</a>
+      ${isCo ? `<a class="me-item" role="menuitem" href="perusahaan.html#pasang">${MI.bookmark}Pasang lowongan</a>` : `<a class="me-item" role="menuitem" href="admin.html#moderasi">${MI.bookmark}Moderasi lowongan</a>`}
+      <button type="button" class="me-item" role="menuitem" data-action="change-pass">${MI.lock}Ganti kata sandi</button>
+      <div class="me-sep" role="separator"></div>
+      <button type="button" class="me-item danger" role="menuitem" data-action="logout">${MI.out}Keluar</button>`;
+    return;
+  }
+  const c = completeness(), m = matchTotal();
+  const appsN = DB.myApplications(profile.id).filter(isLiveApp).length;
+  const edu = [
+    profile.jurusan ? `<span class="chip chip-major">${esc(profile.jurusan)}</span>` : '',
+    profile.ipk != null ? `<span class="chip chip-ipk">IPK ${fmtIpk(profile.ipk)}</span>` : ''
+  ].join('');
+  $('#meMenu').innerHTML = `
+    <div class="me-head">
+      <span class="me-avatar lg" aria-hidden="true">${esc(initials(profile.name))}</span>
+      <div><strong>${esc(profile.name)}</strong><small>${esc(profile.email)}</small></div>
+    </div>
+    ${edu ? `<div class="me-edu">${edu}</div>` : ''}
+    ${c.todo.length ? `<button type="button" class="me-warn" role="menuitem" data-action="open-profile">${MI.warn}Lengkapi ${c.todo.join(' & ')} kamu<span class="pct">${c.pct}%</span></button>` : ''}
+    <div class="me-stats">
+      <button type="button" role="menuitem" data-action="show-saved"><b>${saved.size}</b><span>Tersimpan</span></button>
+      <button type="button" role="menuitem" data-action="show-match"><b>${m == null ? '–' : m}</b><span>Cocok untukku</span></button>
+    </div>
+    <div class="me-sep" role="separator"></div>
+    <button type="button" class="me-item" role="menuitem" data-action="open-profile">${MI.user}Profil saya</button>
+    <button type="button" class="me-item" role="menuitem" data-action="my-apps">${SEND_ICON}Lamaran saya${appsN ? `<span class="saved-count" style="margin-left:auto">${appsN}</span>` : ""}</button>
+    <button type="button" class="me-item" role="menuitem" data-action="show-saved">${MI.bookmark}Lowongan tersimpan</button>
+    <button type="button" class="me-item" role="menuitem" data-action="show-match">${MI.star}Lowongan yang cocok</button>
+    <button type="button" class="me-item" role="menuitem" data-action="change-pass">${MI.lock}Ganti kata sandi</button>
+    <div class="me-sep" role="separator"></div>
+    <button type="button" class="me-item danger" role="menuitem" data-action="logout">${MI.out}Keluar</button>`;
+}
+
+function setMeMenu(open, focusFirst){
+  const menu = $('#meMenu'), btn = $('#meBtn');
+  if (open === !menu.hidden) return;
+  menu.hidden = !open;
+  btn.setAttribute('aria-expanded', open);
+  if (open && focusFirst) { const f = $('[role="menuitem"]', menu); if (f) f.focus(); }
+}
+
+function openProfile(){
+  if (!profile) return openAuth('register');
+  setMeMenu(false);
+  $('#pNameIn').value = profile.name;
+  $('#pMajor').value = profile.jurusan || '';
+  $('#pIpk').value = profile.ipk != null ? fmtIpk(profile.ipk) : '';
+  clearErrors($('#profileForm'));
+  renderProfileDialog();
+  $('#profileDialog').showModal();
+}
+function renderProfileDialog(){
+  if (!profile) return;
+  const c = completeness(), m = matchTotal();
+  $('#pAvatar').textContent = initials(profile.name);
+  $('#profileTitle').textContent = profile.name;
+  $('#pEmail').textContent = profile.email;
+  $('#pSavedN').textContent = saved.size;
+  $('#pMatchN').textContent = m == null ? '–' : m;
+  $('#pPct').textContent = c.pct + '%';
+  $('#pBar').style.width = c.pct + '%';
+  $('#pProgress').classList.toggle('done', !c.todo.length);
+  $('#pTodo').textContent = c.todo.length
+    ? `Isi ${c.todo.join(' dan ')} agar kami bisa menandai lowongan yang cocok untukmu.`
+    : 'Profilmu lengkap. Lowongan yang cocok sudah ditandai di setiap kartu.';
+  const list = JOBS.filter(j => saved.has(j.id));
+  $('#pSaved').innerHTML = list.length
+    ? list.map(j => `<li>
+        <button type="button" class="open" data-action="open-job" data-id="${j.id}"><strong>${esc(j.title)}</strong><small>${esc(j.company)} · ${fmtGaji(j)}</small></button>
+        <button type="button" class="rm" data-action="save" data-id="${j.id}" aria-label="Hapus ${esc(j.title)} dari tersimpan">${ICON.close}</button>
+      </li>`).join('')
+    : '<li class="mini-empty">Belum ada lowongan tersimpan. Tekan “Simpan” di kartu lowongan.</li>';
+}
+
+function showSaved(){
+  setMeMenu(false);
+  $$('dialog[open]').forEach(d => d.close());
+  Object.assign(state, { savedOnly:true, matchOnly:false, limit:PAGE_SIZE }); render();
+  $('#lowongan').scrollIntoView({ behavior:'smooth' });
+  if (!saved.size) toast('Belum ada lowongan tersimpan');
+}
+function showMatch(){
+  setMeMenu(false);
+  if (!profile) return openAuth('register');
+  if (!hasCriteria()) { toast('Isi jurusan dan IPK dulu'); return $('#profileDialog').open ? $('#pMajor').focus() : openProfile(); }
+  $$('dialog[open]').forEach(d => d.close());
+  Object.assign(state, { savedOnly:false, matchOnly:true, limit:PAGE_SIZE }); render();
+  $('#lowongan').scrollIntoView({ behavior:'smooth' });
+}
+
+/* =========================================================
+   9b) LAMARAN — dikirim ke dashboard perusahaan
+   ========================================================= */
+const SEND_ICON = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>';
+const LETTER_MIN = 50, LETTER_MAX = 1500;
+const fmtDate = d => new Date(d).toLocaleDateString('id-ID', { day:'numeric', month:'short', year:'numeric' });
+const myApp = jobId => profile ? DB.applicationFor(jobId, profile.id) : null;
+const isLiveApp = a => !!a && a.status !== 'withdrawn';
+const stPill = s => `<span class="st st-${s}">${esc(DB.APP_STATUS[s] || s)}</span>`;
+let pendingApply = null;   // lowongan yang ingin dilamar sebelum login
+
+function applyBtn(j, small){
+  const a = myApp(j.id);
+  if (isLiveApp(a)) return `<button type="button" class="btn btn-applied ${small ? 'btn-sm' : ''}" data-action="my-apps" aria-label="Sudah melamar ${esc(j.title)}, status ${esc(DB.APP_STATUS[a.status])}">${ICON.ok} ${small ? 'Dilamar' : 'Sudah dilamar · ' + esc(DB.APP_STATUS[a.status])}</button>`;
+  return `<button type="button" class="btn btn-navy ${small ? 'btn-sm' : ''}" data-action="apply" data-id="${j.id}" aria-label="Lamar ${esc(j.title)} di ${esc(j.company)}">${small ? 'Lamar' : 'Lamar sekarang'} ${SEND_ICON}</button>`;
+}
+
+function openApply(id, track = true){
+  const j = JOBS.find(x => x.id === Number(id)); if (!j) return;
+  if (track) DB.track(j.id, 'applyClicks');
+  setMeMenu(false);
+  $$('dialog[open]').forEach(d => { if (d.id !== 'applyDialog') d.close(); });
+  const head = `
+    <button class="dlg-close" type="button" data-action="close" aria-label="Tutup">${ICON.close}</button>
+    <h2 id="apTitle">Kirim lamaran</h2>
+    <div class="ap-job">${avatar(j)}
+      <div><b>${esc(j.title)}</b><small>${esc(j.company)} · ${esc(place(j))} · ${fmtGaji(j)}</small></div></div>
+    <details class="ap-details" open>
+      <summary>Deskripsi, persyaratan, skill &amp; benefit <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="inner">${jobInfo(j, 'ap')}</div>
+    </details>`;
+  const body = $('#applyBody'), a = myApp(j.id);
+
+  if (!account) {
+    pendingApply = j.id;
+    body.innerHTML = head + `
+      <p class="sub">Masuk sebagai pencari kerja dulu. Lamaranmu dikirim langsung ke ${esc(j.company)} dan statusnya bisa kamu pantau dari akunmu.</p>
+      <div class="ap-gate">
+        <button type="button" class="btn btn-navy btn-block" data-action="open-auth" data-mode="register" data-role="seeker">Daftar sebagai pencari kerja</button>
+        <button type="button" class="btn btn-ghost btn-block" data-action="open-auth" data-mode="login">Sudah punya akun? Masuk</button>
+      </div>`;
+  } else if (!profile) {
+    body.innerHTML = head + `<p class="sub">Kamu masuk sebagai <b>${esc(DB.ROLE_LABEL[account.role])}</b>. Hanya akun pencari kerja yang bisa mengirim lamaran.</p>
+      <div class="dlg-actions"><a class="btn btn-navy" href="${DB.HOME[account.role]}">Buka ${account.role === 'company' ? 'dashboard perusahaan' : 'panel admin'}</a></div>`;
+  } else if (isLiveApp(a)) {
+    body.innerHTML = head + `<p class="sub">Kamu sudah melamar posisi ini pada ${fmtDate(a.createdAt)}. Status saat ini: ${stPill(a.status)}</p>
+      <div class="dlg-actions"><button type="button" class="btn btn-navy" data-action="my-apps">Lihat lamaran saya</button></div>`;
+  } else {
+    const majors = [...new Set([...DB.master().majors, ...j.jurusan])].sort((x, y) => x.localeCompare(y, 'id'));
+    const m = matchOf(j);
+    body.innerHTML = head + `
+      <form class="form" id="applyForm" novalidate data-id="${j.id}">
+        <div class="form-row">
+          <label for="apName">Nama lengkap</label>
+          <input class="input" id="apName" autocomplete="name" value="${esc(profile.name)}" aria-describedby="apNameErr">
+          <p class="err" id="apNameErr"></p>
+        </div>
+        <div class="form-2">
+          <div class="form-row">
+            <label for="apPhone">Nomor HP/WhatsApp</label>
+            <input class="input" id="apPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="08xxxxxxxxxx" aria-describedby="apPhoneErr">
+            <p class="err" id="apPhoneErr"></p>
+          </div>
+          <div class="form-row">
+            <label for="apEmail">Email</label>
+            <input class="input" id="apEmail" value="${esc(profile.email)}" readonly>
+          </div>
+        </div>
+        <div class="form-2">
+          <div class="form-row">
+            <label for="apMajor">Jurusan</label>
+            <div class="field select"><select id="apMajor" aria-describedby="apMajorErr"><option value="">Pilih jurusan</option>${majors.map(x => `<option ${x === profile.jurusan ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>
+            <p class="err" id="apMajorErr"></p>
+          </div>
+          <div class="form-row">
+            <label for="apIpk">IPK</label>
+            <input class="input" id="apIpk" inputmode="decimal" placeholder="mis. 3,25" value="${profile.ipk != null ? fmtIpk(profile.ipk) : ''}" aria-describedby="apIpkErr">
+            <p class="err" id="apIpkErr"></p>
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="apCv">Tautan CV <span style="font-weight:400;color:var(--muted)">(opsional)</span></label>
+          <input class="input" id="apCv" type="url" inputmode="url" placeholder="https://drive.google.com/…" aria-describedby="apCvErr apCvHint">
+          <span class="hint" id="apCvHint">Tautan Google Drive, LinkedIn, atau portofolio. Pastikan bisa dibuka siapa saja yang punya tautan.</span>
+          <p class="err" id="apCvErr"></p>
+        </div>
+        <div class="form-row">
+          <label for="apLetter">Surat lamaran singkat</label>
+          <textarea class="textarea" id="apLetter" maxlength="${LETTER_MAX}" placeholder="Ceritakan singkat siapa kamu, pengalaman yang relevan (magang, proyek, organisasi), dan alasan tertarik dengan posisi ini." aria-describedby="apLetterErr apCount"></textarea>
+          <p class="counter" id="apCount" aria-live="polite"></p>
+          <p class="err" id="apLetterErr"></p>
+        </div>
+        ${m && !m.ok ? matchHtml(j) : ''}
+        <label class="ap-consent"><input type="checkbox" id="apOk"> <span>Saya setuju data di atas dikirim ke <b>${esc(j.company)}</b> untuk proses rekrutmen.</span></label>
+        <p class="form-msg error" id="apMsg" role="alert" hidden></p>
+        <button class="btn btn-navy btn-block" type="submit" id="apSubmit">${SEND_ICON} Kirim lamaran</button>
+      </form>`;
+    const letter = $('#apLetter');
+    const count = () => {
+      const n = letter.value.trim().length;
+      $('#apCount').textContent = n < LETTER_MIN ? `${n}/${LETTER_MAX} · minimal ${LETTER_MIN} karakter` : `${n}/${LETTER_MAX}`;
+      $('#apCount').classList.toggle('low', n > 0 && n < LETTER_MIN);
+    };
+    letter.addEventListener('input', count); count();
+    $('#applyForm').addEventListener('submit', submitApply);
+  }
+  const d = $('#applyDialog');
+  if (!d.open) d.showModal();
+  d.scrollTop = 0;
+  initTabs(d);
+  setTimeout(() => { const f = $('#apPhone') || $('#applyBody .btn'); if (f) f.focus(); }, 30);
+}
+
+async function submitApply(e){
+  e.preventDefault();
+  const form = e.currentTarget; clearErrors(form);
+  const msg = $('#apMsg'); msg.hidden = true;
+  const name = $('#apName'), phone = $('#apPhone'), major = $('#apMajor'), ipk = $('#apIpk'), cv = $('#apCv'), letter = $('#apLetter');
+  const bad = [];
+  const nm = name.value.trim().replace(/\s+/g, ' ');
+  const ph = phone.value.replace(/[\s\-().]/g, '');
+  if (nm.length < 3) { setErr(name, 'Nama lengkap minimal 3 huruf.'); bad.push(name); }
+  if (!/^(\+62|62|0)8\d{7,12}$/.test(ph)) { setErr(phone, 'Masukkan nomor HP Indonesia, misalnya 081234567890.'); bad.push(phone); }
+  if (!major.value) { setErr(major, 'Pilih jurusanmu.'); bad.push(major); }
+  const ipkRes = validIpk(ipk);
+  if (!ipkRes.ok) bad.push(ipk);
+  else if (ipkRes.value == null) { setErr(ipk, 'Isi IPK-mu.'); bad.push(ipk); }
+  const cvUrl = cv.value.trim();
+  if (cvUrl && !/^https?:\/\/\S+\.\S+/.test(cvUrl)) { setErr(cv, 'Tautan harus diawali https://'); bad.push(cv); }
+  const text = letter.value.trim();
+  if (text.length < LETTER_MIN) { setErr(letter, `Tulis minimal ${LETTER_MIN} karakter (sekarang ${text.length}).`); bad.push(letter); }
+  if (bad.length) { bad[0].focus(); return; }
+  if (!$('#apOk').checked) { msg.textContent = 'Centang persetujuan pengiriman data terlebih dulu.'; msg.hidden = false; $('#apOk').focus(); return; }
+
+  const btn = $('#apSubmit'); btn.disabled = true; btn.textContent = 'Mengirim…';
+  const jobId = Number(form.dataset.id);
+  const res = await DB.apply({ jobId, name: nm, phone: ph, jurusan: major.value, ipk: ipkRes.value, cvUrl, letter: text });
+  if (!res.ok) {
+    btn.disabled = false; btn.innerHTML = `${SEND_ICON} Kirim lamaran`;
+    msg.textContent = res.error; msg.hidden = false; return;
+  }
+  // Lengkapi profil dari isian lamaran bila masih kosong
+  const patch = {};
+  if (!profile.jurusan) patch.jurusan = major.value;
+  if (profile.ipk == null) patch.ipk = ipkRes.value;
+  if (Object.keys(patch).length) profile = account = DB.updateUser(profile.id, patch);
+
+  const j = JOBS.find(x => x.id === jobId);
+  $('#applyBody').innerHTML = `
+    <button class="dlg-close" type="button" data-action="close" aria-label="Tutup">${ICON.close}</button>
+    <div class="ap-done">
+      <div class="big"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>
+      <h2 id="apTitle">Lamaran terkirim!</h2>
+      <p>Lamaranmu untuk <b>${esc(j ? j.title : res.application.jobTitle)}</b> sudah masuk ke dashboard <b>${esc(res.application.companyName)}</b>. Perubahan status akan muncul di menu “Lamaran saya”.</p>
+      <div class="dlg-actions"><button type="button" class="btn btn-navy" data-action="my-apps">Lihat lamaran saya</button><button type="button" class="btn btn-ghost" data-action="close">Cari lowongan lain</button></div>
+    </div>`;
+  $('#applyBody [data-action="my-apps"]').focus();
+  updateAuthUI(); render();
+  toast('Lamaran terkirim ke ' + res.application.companyName);
+  snapshotApps();
+}
+
+function openMyApps(){
+  setMeMenu(false);
+  if (!profile) return openAuth('login');
+  $$('dialog[open]').forEach(d => { if (d.id !== 'appsDialog') d.close(); });
+  renderMyApps();
+  if (!$('#appsDialog').open) $('#appsDialog').showModal();
+}
+function renderMyApps(){
+  if (!profile) return;
+  const STEP = { sent:1, reviewed:2, interview:3, accepted:4 };
+  const list = DB.myApplications(profile.id).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  $('#appsList').innerHTML = list.length ? list.map(a => {
+    const open = JOBS.some(j => j.id === a.jobId);
+    const n = STEP[a.status] || 0;
+    return `<li>
+      <div class="top">
+        ${open ? `<button type="button" class="link-btn" data-action="open-job" data-id="${a.jobId}"><strong>${esc(a.jobTitle)}</strong></button>` : `<strong>${esc(a.jobTitle)}</strong>`}
+        ${stPill(a.status)}
+      </div>
+      <small>${esc(a.companyName)}</small>
+      ${n ? `<div class="steps-mini ${a.status === 'accepted' ? 'ok' : ''}" role="img" aria-label="Tahap ${n} dari 4: terkirim, ditinjau, wawancara, diterima">${[1,2,3,4].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>` : ''}
+      ${a.note ? `<div class="msg"><b>Pesan dari ${esc(a.companyName)}</b>${esc(a.note)}</div>` : ''}
+      <div class="foot"><span>Dikirim ${fmtDate(a.createdAt)}${a.updatedAt !== a.createdAt ? ' · diperbarui ' + fmtDate(a.updatedAt) : ''}</span>
+        ${a.status === 'sent' ? `<button type="button" class="link-btn" data-action="withdraw" data-id="${esc(a.id)}">Batalkan lamaran</button>` : ''}
+        ${a.status === 'withdrawn' && open ? `<button type="button" class="link-btn" data-action="apply" data-id="${a.jobId}">Lamar lagi</button>` : ''}</div>
+    </li>`;
+  }).join('') : `<li class="mini-empty">Belum ada lamaran. Tekan “Lamar” di kartu lowongan untuk mengirim lamaran pertamamu.</li>`;
+}
+function withdrawApp(btn){
+  if (!btn.dataset.sure) { btn.dataset.sure = '1'; btn.textContent = 'Yakin? Klik lagi untuk membatalkan'; return; }
+  DB.updateApplication(btn.dataset.id, { status:'withdrawn' });
+  renderMyApps(); render(); toast('Lamaran dibatalkan'); snapshotApps();
+}
+$('#applyDialog').addEventListener('close', () => { if (!$('#authDialog').open) pendingApply = null; });
+
+// Beri tahu pelamar saat perusahaan mengubah status lamarannya
+let appSeen = {};
+function snapshotApps(){ appSeen = Object.fromEntries((profile ? DB.myApplications(profile.id) : []).map(a => [a.id, a.status])); }
+function notifyStatus(){
+  DB.myApplications(profile.id)
+    .filter(a => appSeen[a.id] && appSeen[a.id] !== a.status && a.status !== 'withdrawn')
+    .forEach(a => toast(`${a.companyName}: lamaran ${a.jobTitle} kini “${DB.APP_STATUS[a.status]}”`));
+  snapshotApps();
+}
+
+function signIn(user, msg){
+  account = user;
+  if (user.role !== 'seeker') {
+    // Perusahaan & admin langsung ke dashboard masing-masing
+    toast(`${msg} Membuka ${user.role === 'company' ? 'dashboard perusahaan' : 'panel admin'}…`);
+    setTimeout(() => { location.href = DB.HOME[user.role]; }, 700);
+    updateAuthUI(); return;
+  }
+  // Pencari kerja: gabungkan lowongan yang disimpan saat masih pengunjung
+  const guest = store.get('km_saved', []);
+  profile = user;
+  DB.setSaved(user.id, [...DB.getSaved(user.id), ...guest]);
+  store.del('km_saved');
+  loadSaved();
+  updateAuthUI(); render(); toast(msg);
+  snapshotApps();
+  // Lanjutkan lamaran yang tertunda karena belum login
+  if (pendingApply) { const id = pendingApply; pendingApply = null; setTimeout(() => openApply(id, false), 50); }
+}
+
+/* =========================================================
+   10) EVENT
+   ========================================================= */
+document.addEventListener('click', e => {
+  // klik latar gelap dialog = tutup
+  if (e.target.tagName === 'DIALOG') { e.target.close(); return; }
+
+
+  // Klik di mana saja pada kotak lowongan = buka detail (kecuali tombol/tautan di dalamnya, atau saat memilih teks)
+  const box = e.target.closest('.job[data-job]');
+  if (box && !e.target.closest('a,button,input,select,textarea,label,[data-action]') && !String(getSelection()).trim()) {
+    openJob(box.dataset.job); return;
+  }
+
+  const t = e.target.closest('[data-action]'); if (!t) return;
+  const { action, id } = t.dataset;
+  switch (action){
+    case 'open-job':
+      $$('dialog[open]').forEach(d => { if (d.id !== 'jobDialog' && d.id !== 'coDialog') d.close(); });
+      openJob(id); break;
+    case 'save':       toggleSave(id); break;
+    case 'copy-link':  copyLink(id); break;
+    case 'open-tip':   openTip(id); break;
+    case 'close':      t.closest('dialog').close(); break;
+    case 'cat':        state.kategori = t.dataset.cat; state.limit = PAGE_SIZE; render(); break;
+    case 'open-co':    openCompany(t.dataset.co); break;
+    case 'filter-co': {
+      const id = t.dataset.co, fromDlg = t.closest('#coDialog');
+      if (fromDlg) fromDlg.close();
+      state.company = id && (fromDlg || state.company !== id) ? id : '';
+      state.limit = PAGE_SIZE; render();
+      if (state.company) $('#lowongan').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      break;
+    }
+    case 'match':      state.matchOnly = !state.matchOnly; state.limit = PAGE_SIZE; render(); break;
+    case 'more': {
+      const from = state.limit; state.limit += PAGE_SIZE; render();
+      const next = $$('#jobGrid .job-title')[from]; if (next) next.focus();
+      break;
+    }
+    case 'reset':
+      Object.assign(state, DEFAULT_FILTERS, { sort: state.sort, matchOnly:false, limit:PAGE_SIZE });
+      syncControls(); render(); $('#q').focus(); break;
+    case 'show-all':   state.savedOnly = false; render(); break;
+    case 'retry':      load(); break;
+    case 'open-auth':  openAuth(t.dataset.mode || 'login', t.dataset.role); break;
+    case 'demo': {
+      $$('#demoBox button').forEach(b => b.disabled = true);
+      DB.demoLogin(t.dataset.demo).then(r => {
+        $$('#demoBox button').forEach(b => b.disabled = false);
+        if (!r.ok) { showAuthMsg(r.error); return; }
+        $('#authDialog').close();
+        signIn(r.user, `Masuk sebagai ${r.user.name} (${DB.ROLE_LABEL[r.user.role]}).`);
+      });
+      break;
+    }
+    case 'auth-mode':  setAuthMode(t.dataset.mode); break;
+    case 'change-pass': setMeMenu(false); KMPassword.open({ toast }); break;
+    case 'open-profile': openProfile(); break;
+    case 'show-saved': showSaved(); break;
+    case 'show-match': showMatch(); break;
+    case 'apply':      openApply(id); break;
+    case 'my-apps':    openMyApps(); break;
+    case 'withdraw':   withdrawApp(t); break;
+    case 'check-match': showMatch(); break;
+    case 'logout': {
+      const first = account ? account.name.split(/\s+/)[0] : '';
+      DB.logout().catch(console.error); account = null; profile = null; state.matchOnly = false; state.savedOnly = false;
+      loadSaved();
+      $$('dialog[open]').forEach(d => d.close()); updateAuthUI(); render();
+      $('#loginBtn').focus();
+      toast(`Sampai jumpa, ${first}! Kamu sudah keluar.`); break;
+    }
+  }
+});
+
+// Tutup dialog detail → hapus ?job dari URL
+$('#jobDialog').addEventListener('close', () => { openJobId = null; syncURL(); });
+
+// Filter
+const onSearch = debounce(v => { state.q = v; state.limit = PAGE_SIZE; render(); }, 160);
+$('#q').addEventListener('input', e => onSearch(e.target.value));
+$('#filters').addEventListener('submit', e => { e.preventDefault(); $('#jobGrid').scrollIntoView({ behavior:'smooth', block:'start' }); });
+[['#fLokasi','lokasi'],['#fJurusan','jurusan'],['#fLevel','level'],['#fSort','sort']].forEach(([sel, key]) =>
+  $(sel).addEventListener('change', e => { state[key] = e.target.value; state.limit = PAGE_SIZE; render(); }));
+
+$('#savedBtn').addEventListener('click', showSaved);
+
+// Akun: menu profil
+$('#meBtn').addEventListener('click', e => {
+  e.stopPropagation();
+  setMeMenu($('#meMenu').hidden, e.detail === 0); // fokus ke item pertama bila dibuka lewat keyboard
+});
+$('#meBtn').addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown') { e.preventDefault(); setMeMenu(true, true); }
+  if (e.key === 'Escape') setMeMenu(false);
+});
+$('#meMenu').addEventListener('keydown', e => {
+  const items = $$('[role="menuitem"]', $('#meMenu'));
+  const i = items.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+  else if (e.key === 'Home') { e.preventDefault(); items[0].focus(); }
+  else if (e.key === 'End') { e.preventDefault(); items[items.length - 1].focus(); }
+  else if (e.key === 'Escape') { e.preventDefault(); setMeMenu(false); $('#meBtn').focus(); }
+  else if (e.key === 'Tab') setMeMenu(false);
+});
+document.addEventListener('click', e => {
+  if (!$('#meMenu').hidden && !e.target.closest('#userMenu')) setMeMenu(false);
+});
+$('#tabLogin').addEventListener('click', () => setAuthMode('login'));
+$('#tabRegister').addEventListener('click', () => setAuthMode('register'));
+$('#authTabs').addEventListener('keydown', e => {
+  if (!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) return;
+  e.preventDefault();
+  const next = e.key === 'Home' ? 'login' : e.key === 'End' ? 'register' : (authMode === 'login' ? 'register' : 'login');
+  setAuthMode(next); $(next === 'login' ? '#tabLogin' : '#tabRegister').focus();
+});
+$$('input[name="regRole"]').forEach(r => r.addEventListener('change', () => { clearErrors($('#authForm')); applyRegRole(); }));
+$('#pwToggle').addEventListener('click', e => {
+  const inp = $('#aPass'), show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  e.currentTarget.setAttribute('aria-pressed', show);
+  e.currentTarget.setAttribute('aria-label', show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+});
+$('#authForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const form = e.currentTarget; clearErrors(form); showAuthMsg('');
+  const reg = authMode === 'register', co = reg && regRole() === 'company';
+  const name = $('#aName'), email = $('#aEmail'), pass = $('#aPass'), ipk = $('#aIpk');
+  const coName = $('#aCo'), coCity = $('#aCoCity');
+  const bad = [];
+  if (co && coName.value.trim().length < 3) { setErr(coName, 'Nama perusahaan minimal 3 karakter.'); bad.push(coName); }
+  if (co && !coCity.value.trim()) { setErr(coCity, 'Isi kota perusahaan.'); bad.push(coCity); }
+  if (reg && name.value.trim().length < 3) { setErr(name, 'Nama minimal 3 huruf.'); bad.push(name); }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim())) { setErr(email, 'Masukkan alamat email yang valid.'); bad.push(email); }
+  const ipkRes = reg && !co ? validIpk(ipk) : { ok:true };
+  if (!ipkRes.ok) bad.push(ipk);
+  if (pass.value.length < 8) { setErr(pass, 'Kata sandi minimal 8 karakter.'); bad.push(pass); }
+  if (bad.length) { bad[0].focus(); return; }
+
+  const mail = email.value.trim().toLowerCase();
+  const nm = name.value.trim().replace(/\s+/g, ' ');
+  const btn = $('#authSubmit'), label = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Memproses…';
+  let res;
+  try {
+    if (co) res = await DB.registerCompany({ name: nm, email: mail, password: pass.value, companyName: coName.value.trim(), city: coCity.value.trim(), industry: $('#aCoInd').value.trim() });
+    else if (reg) res = await DB.registerSeeker({ name: nm, email: mail, password: pass.value, jurusan: $('#aMajor').value, ipk: ipkRes.value });
+    else res = await DB.login(mail, pass.value);
+  } finally { btn.disabled = false; btn.textContent = label; }
+  if (!res.ok) {
+    // Salah sandi / koneksi → pesan umum; email bermasalah → di kolom email
+    if (/sandi|koneksi|Terlalu|diaktifkan di|Domain|Terjadi|API key|dinonaktifkan|profil/.test(res.error)) showAuthMsg(res.error);
+    else { setErr(email, res.error); email.focus(); }
+    return;
+  }
+  pass.value = '';
+  const first = res.user.name.split(/\s+/)[0];
+  signIn(res.user, reg ? `Selamat datang, ${first}!` : `Halo lagi, ${first}!`);
+  $('#authDialog').close();
+  form.reset(); applyRegRole();
+});
+$('#profileForm').addEventListener('submit', e => {
+  e.preventDefault(); clearErrors(e.currentTarget);
+  const nameIn = $('#pNameIn'), name = nameIn.value.trim().replace(/\s+/g, ' ');
+  if (name.length < 3) { setErr(nameIn, 'Nama lengkap minimal 3 huruf.'); nameIn.focus(); return; }
+  const r = validIpk($('#pIpk')); if (!r.ok) { $('#pIpk').focus(); return; }
+  profile = account = DB.updateUser(profile.id, { name, jurusan: $('#pMajor').value, ipk: r.value });
+  updateAuthUI(); render(); renderProfileDialog();
+  toast(completeness().todo.length ? 'Profil disimpan' : 'Profil lengkap! Lowongan yang cocok sudah ditandai');
+});
+
+// Menu mobile
+const navLinks = $('#navLinks'), menuBtn = $('#menuBtn');
+const setMenu = open => { navLinks.classList.toggle('open', open); menuBtn.setAttribute('aria-expanded', open); menuBtn.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu'); };
+menuBtn.addEventListener('click', () => setMenu(!navLinks.classList.contains('open')));
+navLinks.addEventListener('click', e => { if (e.target.tagName === 'A') setMenu(false); });
+document.addEventListener('click', e => { if (navLinks.classList.contains('open') && !e.target.closest('#navLinks,#menuBtn')) setMenu(false); });
+
+// Pintasan keyboard: "/" fokus ke pencarian, Esc tutup menu
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && navLinks.classList.contains('open')) { setMenu(false); menuBtn.focus(); }
+  if (e.key === '/' && !e.ctrlKey && !e.metaKey && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !document.querySelector('dialog[open]')) {
+    e.preventDefault(); $('#q').focus(); $('#q').scrollIntoView({ behavior:'smooth', block:'center' });
+  }
+});
+
+// Header & tombol ke atas saat scroll
+const header = $('.site-header'), toTop = $('#toTop');
+addEventListener('scroll', () => {
+  header.classList.toggle('scrolled', scrollY > 8);
+  toTop.classList.toggle('show', scrollY > 700);
+}, { passive:true });
+toTop.addEventListener('click', () => { scrollTo({ top:0, behavior:'smooth' }); $('.logo').focus({ preventScroll:true }); });
+
+// Penanda menu aktif
+const links = $$('.nav-links a');
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => { if (en.isIntersecting) links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id)); });
+  }, { rootMargin:'-45% 0px -50% 0px' });
+  ['lowongan','tips','perusahaan','faq','tentang'].forEach(id => io.observe(document.getElementById(id)));
+}
+
+/* =========================================================
+   11) INIT
+   ========================================================= */
+async function load(){
+  loading = true; loadError = false; render();
+  try { JOBS = await api.listJobs(); }
+  catch(err){ console.error(err); loadError = true; }
+  loading = false;
+  if (loadError) return render();
+  const jobFromUrl = readURL();
+  buildFilters(); syncControls(); renderFeatured(); render();
+  if (jobFromUrl) openJob(jobFromUrl);
+}
+
+$('#year').textContent = new Date().getFullYear();
+setupAuthExtras();
+snapshotApps();
+updateAuthUI();
+renderTips();
+load();
+
+/* Animasi gulir & tombol kembali ke atas */
+observeReveal();
+(() => {
+  const btn = $('#toTop');
+  const onScroll = () => btn.classList.toggle('show', scrollY > 900);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  btn.addEventListener('click', () => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+})();
+
+// Tautan dari halaman lain: ?daftar=perusahaan atau ?masuk=1
+const qp = new URLSearchParams(location.search);
+if (qp.get('daftar') === 'perusahaan' && !account) openAuth('register', 'company');
+else if (qp.get('masuk') && !account) openAuth('login');
+
+// Pesan error dari database (mis. akses ditolak, koneksi putus)
+DB.onError(msg => toast(msg));
+
+// Sinkron realtime: data diubah pengguna lain / tab lain (mis. admin menyetujui lowongan)
+DB.onChange(info => {
+  if (info.kind === 'reloading') return;
+  const prevId = account && account.id;
+  account = DB.me(); profile = account && account.role === 'seeker' ? account : null;
+  const sessionChanged = info.auth && (account && account.id) !== prevId;
+
+  if (info.kind === 'saved' || sessionChanged) {
+    const before = [...saved].sort().join();
+    loadSaved();
+    if ([...saved].sort().join() === before && !sessionChanged) return;   // perubahan kita sendiri
+  }
+  updateAuthUI();
+  if (info.countersOnly) return;                                          // hanya "dilihat"/"klik lamar"
+  if (info.kind === 'me' && !sessionChanged) return;
+  if (loading) return;
+  JOBS = DB.publicJobs().map(normalizeJob);
+  buildFilters(); syncControls(); renderFeatured(); render();
+  // Status lamaran berubah (mis. perusahaan mengundang wawancara) → perbarui dialog yang terbuka
+  if ($('#appsDialog').open) renderMyApps();
+  if ($('#jobDialog').open && openJobId) openJob(openJobId);
+  if ((info.kind === 'applications' || info.kind === 'all') && profile) notifyStatus();
+  else snapshotApps();
+});
+});
+</script>
+</body>
+</html>

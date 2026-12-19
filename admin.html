@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel Admin · KarirMaju</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b2f7a'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='17' fill='%23f59e0b' text-anchor='middle'%3EK%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>try{localStorage.removeItem('km_theme')}catch(e){}</script>
+<link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+<noscript>Aktifkan JavaScript untuk membuka panel admin.</noscript>
+
+<script src="js/firebase-config.js"></script>
+<script src="js/db.js"></script>
+<script src="js/password.js"></script>
+<script src="js/dashboard.js"></script>
+<script>
+'use strict';
+const { $, $$, esc, fmt, ICON, badge, jobStatus, toast } = Dash;
+const D = () => DB.raw();
+const coName = id => (DB.company(id) || {}).name || '—';
+
+/* Aksi moderasi yang dipakai di beberapa tampilan */
+const act = {
+  async approve(id) {
+    const j = DB.job(id), c = DB.company(j.companyId);
+    DB.updateJob(id, { status:'active', approved:true, rejectReason:'' });
+    toast(c.status === 'active' ? `“${j.title}” disetujui dan tayang` : `“${j.title}” disetujui. Tayang setelah perusahaan diverifikasi.`);
+    Dash.refresh();
+  },
+  async reject(id) {
+    const j = DB.job(id);
+    const reason = await Dash.confirm({ title:'Tolak lowongan?', message:`Perusahaan akan melihat catatan ini dan bisa memperbaiki “${j.title}”.`, ok:'Tolak lowongan', danger:true,
+      input:{ label:'Alasan penolakan', placeholder:'mis. Kisaran gaji belum diisi dengan jelas.' } });
+    if (!reason) return;
+    DB.updateJob(id, { status:'rejected', rejectReason: reason, featured:false }); toast('Lowongan ditolak'); Dash.refresh();
+  },
+  async verify(id) { DB.updateCompany(id, { status:'active', verified:true }); toast('Perusahaan diverifikasi'); Dash.refresh(); },
+  async suspend(id) {
+    const c = DB.company(id);
+    if (await Dash.confirm({ title:'Tangguhkan perusahaan?', message:`Semua lowongan ${c.name} akan disembunyikan dari situs sampai diaktifkan kembali.`, ok:'Tangguhkan', danger:true })) {
+      DB.updateCompany(id, { status:'suspended' }); toast('Perusahaan ditangguhkan'); Dash.refresh();
+    }
+  },
+  async activate(id) { DB.updateCompany(id, { status:'active' }); toast('Perusahaan diaktifkan kembali'); Dash.refresh(); }
+};
+
+/* Detail lowongan untuk ditinjau */
+function reviewJob(id) {
+  const j = DB.job(id), c = DB.company(j.companyId), s = jobStatus(j);
+  const d = document.createElement('dialog'); d.className = 'wide';
+  d.innerHTML = `<div class="dlg">
+    <button class="dlg-close" type="button" aria-label="Tutup">${ICON.x}</button>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">${badge('job', s)}${j.featured ? '<span class="badge b-pending plain">★ Lowongan pilihan</span>' : ''}</div>
+    <h2>${esc(j.title)}</h2>
+    <p class="sub">${esc(c.name)} ${c.verified ? '' : '· <span style="color:var(--amber-700);font-weight:600">perusahaan belum terverifikasi</span>'}</p>
+    <dl class="kv">
+      <dt>Gaji</dt><dd>${fmt.gaji(j)} per bulan</dd>
+      <dt>IPK minimal</dt><dd>${fmt.ipk(j.ipk)}</dd>
+      <dt>Tingkat</dt><dd>${esc(j.level)}</dd>
+      <dt>Kategori</dt><dd>${esc(j.kategori)}</dd>
+      <dt>Lokasi</dt><dd>${j.mode === 'Remote' ? 'Remote' : esc(j.city) + ' · ' + esc(j.mode)}</dd>
+      <dt>Jurusan</dt><dd>${j.jurusan.map(esc).join(', ')}</dd>
+      <dt>Diajukan</dt><dd>${fmt.date(j.postedAt)} · batas ${fmt.date(j.closesAt)}</dd>
+      <dt>Tautan lamar</dt><dd style="overflow-wrap:anywhere">${esc(j.applyUrl)}</dd>
+    </dl>
+    <h3 class="dlg-label">Deskripsi</h3><p style="font-size:.9rem">${esc(j.desc)}</p>
+    <h3 class="dlg-label">Persyaratan</h3><ul class="req">${j.syarat.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    ${(j.skills || []).length ? `<h3 class="dlg-label">Skill</h3><p style="display:flex;flex-wrap:wrap;gap:6px">${j.skills.map(s => `<span class="badge b-active">${esc(s)}</span>`).join('')}</p>` : ''}
+    ${(j.benefits || []).length ? `<h3 class="dlg-label">Benefit</h3><ul class="req">${j.benefits.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}
+    ${s === 'rejected' ? `<div class="callout danger" style="margin:18px 0 0">${ICON.alert}<div><strong>Alasan penolakan</strong>${esc(j.rejectReason)}</div></div>` : ''}
+    <div class="callout info" style="margin:18px 0 0">${ICON.info}<div>Periksa: gaji dan IPK masuk akal untuk fresh graduate, jurusan sesuai posisi, dan tautan lamar mengarah ke situs resmi perusahaan.</div></div>
+    <div class="form-actions" style="margin-top:20px">
+      ${s !== 'rejected' ? '<button class="btn btn-danger" data-d="reject">Tolak</button>' : ''}
+      ${s !== 'active' ? `<button class="btn btn-navy" data-d="approve">${ICON.check}Setujui & tayangkan</button>` : ''}
+    </div>
+  </div>`;
+  document.body.append(d);
+  const close = () => { d.close(); d.remove(); };
+  $('.dlg-close', d).onclick = close;
+  d.addEventListener('click', e => { if (e.target === d) close(); });
+  d.addEventListener('close', () => d.remove());
+  $$('[data-d]', d).forEach(b => b.onclick = () => { close(); act[b.dataset.d](j.id); });
+  d.showModal();
+}
+
+/* =========================================================
+   VIEW: RINGKASAN
+   ========================================================= */
+function viewRingkasan(el) {
+  const s = DB.stats();
+  const pendingJobs = D().jobs.filter(j => j.status === 'pending');
+  const pendingCos = D().companies.filter(c => c.status === 'pending');
+  const cats = DB.master().categories.map(k => [k, D().jobs.filter(j => j.kategori === k && jobStatus(j) === 'active').length]);
+  const maxC = Math.max(1, ...cats.map(c => c[1]));
+  const newUsers = D().users.slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 5);
+
+  el.innerHTML = `
+    <div class="view-head"><div><h2>Ringkasan platform</h2><p>Pantau lowongan, perusahaan, dan pengguna KarirMaju.</p></div></div>
+    <div class="stats">
+      <div class="card stat"><span class="ico green">${ICON.briefcase}</span><b>${s.jobsActive}</b><span>Lowongan tayang</span></div>
+      <div class="card stat"><span class="ico amber">${ICON.shield}</span><b>${s.jobsPending}</b><span>Lowongan menunggu review</span></div>
+      <div class="card stat"><span class="ico">${ICON.building}</span><b>${s.companies}</b><span>Perusahaan · ${s.companiesPending} menunggu verifikasi</span></div>
+      <div class="card stat"><span class="ico">${ICON.users}</span><b>${s.seekers}</b><span>Pencari kerja terdaftar</span></div>
+    </div>
+
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-head"><h3>Perlu ditinjau</h3><a href="#moderasi">Buka moderasi</a></div>
+        ${pendingJobs.length + pendingCos.length ? `<div class="list">
+          ${pendingCos.map(c => `<div class="list-item">
+            <span class="av">${esc(fmt.initials(c.name))}</span>
+            <div class="grow"><strong>${esc(c.name)}</strong><small>Perusahaan baru · ${esc(c.industry || 'industri belum diisi')} · ${esc(c.city)}</small></div>
+            <button class="btn btn-green btn-sm" data-a="verify" data-id="${c.id}">Verifikasi</button>
+          </div>`).join('')}
+          ${pendingJobs.map(j => `<div class="list-item">
+            <span class="av" style="background:var(--amber-50);color:var(--amber-700)">${ICON.briefcase}</span>
+            <div class="grow"><strong>${esc(j.title)}</strong><small>${esc(coName(j.companyId))} · diajukan ${fmt.ago(j.postedAt)}</small></div>
+            <button class="btn btn-ghost btn-sm" data-a="review" data-id="${j.id}">Tinjau</button>
+          </div>`).join('')}
+        </div>` : `<div class="empty"><strong>Semua beres ✨</strong>Tidak ada lowongan atau perusahaan yang menunggu.</div>`}
+      </section>
+
+      <div style="display:grid;gap:18px;align-content:start">
+        <section class="card">
+          <div class="card-head"><h3>Lowongan tayang per kategori</h3></div>
+          <div class="bars">${cats.map(([k, n]) => `<div class="bar-row"><span>${esc(k)}</span><span class="track"><i style="width:${Math.round(n / maxC * 100)}%"></i></span><b>${n}</b></div>`).join('')}</div>
+        </section>
+        <section class="card">
+          <div class="card-head"><h3>Interaksi pencari kerja</h3></div>
+          <div class="bars">
+            <div class="bar-row"><span>Dilihat</span><span class="track"><i style="width:100%"></i></span><b>${fmt.n(s.views)}</b></div>
+            <div class="bar-row"><span>Klik lamar</span><span class="track"><i style="width:${Math.round(s.applyClicks / Math.max(1, s.views) * 100)}%;background:var(--amber)"></i></span><b>${fmt.n(s.applyClicks)}</b></div>
+            <div class="bar-row"><span>Lamaran terkirim</span><span class="track"><i style="width:${Math.round(s.applications / Math.max(1, s.views) * 100)}%;background:var(--green-700)"></i></span><b>${fmt.n(s.applications)}</b></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section class="card" style="margin-top:18px">
+      <div class="card-head"><h3>Pengguna terbaru</h3><a href="#pengguna">Kelola pengguna</a></div>
+      <div class="list">${newUsers.map(u => `<div class="list-item">
+        <span class="av round">${esc(fmt.initials(u.name))}</span>
+        <div class="grow"><strong>${esc(u.name)}</strong><small>${esc(u.email)} · bergabung ${fmt.ago(u.createdAt)}</small></div>
+        <span class="badge b-role plain">${DB.ROLE_LABEL[u.role]}</span></div>`).join('')}</div>
+    </section>`;
+
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    b.dataset.a === 'review' ? reviewJob(b.dataset.id) : act.verify(b.dataset.id);
+  });
+}
+
+/* =========================================================
+   VIEW: MODERASI LOWONGAN
+   ========================================================= */
+let modFilter = 'pending', modQuery = '';
+function viewModerasi(el) {
+  const jobs = D().jobs.slice().sort((a, b) => new Date(b.postedAt) - new Date(a.postedAt));
+  const groups = [['pending','Menunggu'],['active','Tayang'],['rejected','Ditolak'],['closed','Ditutup'],['expired','Kedaluwarsa'],['all','Semua']];
+  const countOf = s => s === 'all' ? jobs.length : jobs.filter(j => jobStatus(j) === s).length;
+  const featuredCount = () => D().jobs.filter(j => j.featured && jobStatus(j) === 'active').length;
+
+  el.innerHTML = `
+    <div class="view-head"><div><h2>Moderasi lowongan</h2><p>Setujui atau tolak lowongan dari perusahaan, dan pilih lowongan unggulan untuk beranda.</p></div></div>
+    <div class="callout info">${ICON.star}<div><strong>Lowongan pilihan</strong>Aktifkan sakelar ★ untuk menampilkan lowongan di kartu “Lowongan pilihan” di beranda (maksimal 3).</div></div>
+    <section class="card">
+      <div class="list-tools">
+        <div class="seg" role="group" aria-label="Filter status">${groups.map(([k, l]) =>
+          `<button type="button" data-f="${k}" aria-pressed="${modFilter === k}">${l} <span class="n">${countOf(k)}</span></button>`).join('')}</div>
+        <label class="search">${ICON.search}<span class="sr-only">Cari lowongan atau perusahaan</span><input type="search" id="mq" placeholder="Cari posisi atau perusahaan…" value="${esc(modQuery)}"></label>
+      </div>
+      <div class="table-wrap" id="modTable"></div>
+    </section>`;
+
+  const draw = () => {
+    const q = modQuery.toLowerCase();
+    const list = jobs.filter(j => (modFilter === 'all' || jobStatus(j) === modFilter) &&
+      (!q || (j.title + ' ' + coName(j.companyId)).toLowerCase().includes(q)));
+    $('#modTable').innerHTML = list.length ? `<table class="responsive">
+      <thead><tr><th>Posisi</th><th>Perusahaan</th><th>Status</th><th>Diajukan</th><th>★ Pilihan</th><th><span class="sr-only">Aksi</span></th></tr></thead>
+      <tbody>${list.map(j => { const s = jobStatus(j), c = DB.company(j.companyId); return `<tr>
+        <td><button type="button" class="t-title" data-a="review" data-id="${j.id}" style="text-align:left">${esc(j.title)}</button><span class="t-sub">${esc(j.kategori)} · ${fmt.gaji(j)} · IPK ${fmt.ipk(j.ipk)}</span></td>
+        <td data-label="Perusahaan">${esc(c.name)}${c.status !== 'active' ? `<span class="t-sub" style="color:var(--amber-700)">${Dash.STATUS.company[c.status]}</span>` : ''}</td>
+        <td data-label="Status">${badge('job', s)}</td>
+        <td data-label="Diajukan">${fmt.ago(j.postedAt)}</td>
+        <td data-label="Pilihan">${s === 'active' ? `<label class="switch"><input type="checkbox" data-a="feature" data-id="${j.id}" ${j.featured ? 'checked' : ''} aria-label="Jadikan lowongan pilihan: ${esc(j.title)}"></label>` : '<span class="t-sub">—</span>'}</td>
+        <td><div class="row-actions">
+          ${s === 'pending' ? `<button class="btn btn-green btn-sm" data-a="approve" data-id="${j.id}">Setujui</button><button class="btn btn-danger btn-sm" data-a="reject" data-id="${j.id}">Tolak</button>` : ''}
+          ${s === 'active' ? `<button class="btn btn-danger btn-sm" data-a="reject" data-id="${j.id}">Turunkan</button>` : ''}
+          ${s === 'rejected' ? `<button class="btn btn-ghost btn-sm" data-a="approve" data-id="${j.id}">Setujui</button>` : ''}
+          <button class="icon-btn sm danger" data-a="delete" data-id="${j.id}" aria-label="Hapus ${esc(j.title)}" title="Hapus">${ICON.trash}</button>
+        </div></td></tr>`; }).join('')}</tbody></table>`
+      : `<div class="empty"><strong>${modFilter === 'pending' ? 'Tidak ada yang menunggu ✨' : 'Tidak ada lowongan'}</strong>${modFilter === 'pending' ? 'Semua lowongan sudah ditinjau.' : 'Coba ubah filter atau kata kunci.'}</div>`;
+  };
+  draw();
+
+  $('.seg', el).addEventListener('click', e => {
+    const b = e.target.closest('[data-f]'); if (!b) return;
+    modFilter = b.dataset.f; $$('.seg button', el).forEach(x => x.setAttribute('aria-pressed', x === b)); draw();
+  });
+  $('#mq').addEventListener('input', e => { modQuery = e.target.value; draw(); });
+  $('#modTable').addEventListener('change', e => {
+    const t = e.target.closest('[data-a="feature"]'); if (!t) return;
+    if (t.checked && featuredCount() >= 3) { t.checked = false; return toast('Maksimal 3 lowongan pilihan. Matikan salah satu dulu.'); }
+    DB.updateJob(t.dataset.id, { featured: t.checked });
+    toast(t.checked ? 'Ditampilkan di Lowongan pilihan' : 'Dihapus dari Lowongan pilihan');
+  });
+  $('#modTable').addEventListener('click', async e => {
+    const b = e.target.closest('button[data-a]'); if (!b) return;
+    const id = b.dataset.id;
+    if (b.dataset.a === 'review') return reviewJob(id);
+    if (b.dataset.a === 'delete') {
+      const j = DB.job(id);
+      if (await Dash.confirm({ title:'Hapus lowongan?', message:`“${j.title}” akan dihapus permanen dari platform. Tindakan ini tidak bisa dibatalkan.`, ok:'Hapus permanen', danger:true })) {
+        DB.removeJob(id); toast('Lowongan dihapus'); Dash.refresh();
+      }
+      return;
+    }
+    act[b.dataset.a](id);
+  });
+}
+
+/* =========================================================
+   VIEW: PERUSAHAAN
+   ========================================================= */
+let coFilter = 'all', coQuery = '';
+function viewPerusahaan(el) {
+  const cos = D().companies.slice().sort((a, b) => (a.status === 'pending' ? -1 : 0) - (b.status === 'pending' ? -1 : 0) || a.name.localeCompare(b.name, 'id'));
+  const groups = [['all','Semua'],['pending','Menunggu'],['active','Aktif'],['suspended','Ditangguhkan']];
+  const countOf = s => s === 'all' ? cos.length : cos.filter(c => c.status === s).length;
+  el.innerHTML = `
+    <div class="view-head"><div><h2>Perusahaan</h2><p>Verifikasi perusahaan baru dan kelola akses perusahaan ke platform.</p></div></div>
+    <section class="card">
+      <div class="list-tools">
+        <div class="seg" role="group" aria-label="Filter status">${groups.map(([k, l]) => `<button type="button" data-f="${k}" aria-pressed="${coFilter === k}">${l} <span class="n">${countOf(k)}</span></button>`).join('')}</div>
+        <label class="search">${ICON.search}<span class="sr-only">Cari perusahaan</span><input type="search" id="cq" placeholder="Cari perusahaan…" value="${esc(coQuery)}"></label>
+      </div>
+      <div class="table-wrap" id="coTable"></div>
+    </section>`;
+  const draw = () => {
+    const q = coQuery.toLowerCase();
+    const list = cos.filter(c => (coFilter === 'all' || c.status === coFilter) && (!q || c.name.toLowerCase().includes(q)));
+    $('#coTable').innerHTML = list.length ? `<table class="responsive">
+      <thead><tr><th>Perusahaan</th><th>Industri</th><th>Lowongan</th><th>Status</th><th>Bergabung</th><th><span class="sr-only">Aksi</span></th></tr></thead>
+      <tbody>${list.map(c => { const jobs = DB.jobsOf(c.id); const pic = D().users.find(u => u.companyId === c.id); return `<tr>
+        <td><div class="who"><span class="av">${esc(fmt.initials(c.name))}</span><div><span class="t-title">${esc(c.name)} ${c.verified ? `<span title="Terverifikasi" style="color:var(--green-700)">✓</span>` : ''}</span><span class="t-sub">${pic ? esc(pic.name) + ' · ' + esc(pic.email) : 'Belum ada akun perekrut'}</span></div></div></td>
+        <td data-label="Industri">${esc(c.industry || '—')}<span class="t-sub">${esc(c.city)}</span></td>
+        <td class="num" data-label="Lowongan">${jobs.filter(j => jobStatus(j) === 'active').length} tayang<span class="t-sub">${jobs.length} total</span></td>
+        <td data-label="Status">${badge('company', c.status)}</td>
+        <td data-label="Bergabung">${fmt.date(c.createdAt)}</td>
+        <td><div class="row-actions">
+          ${c.status === 'pending' ? `<button class="btn btn-green btn-sm" data-a="verify" data-id="${c.id}">Verifikasi</button>` : ''}
+          ${c.status === 'active' ? `<button class="btn btn-ghost btn-sm" data-a="suspend" data-id="${c.id}">Tangguhkan</button>` : ''}
+          ${c.status === 'suspended' ? `<button class="btn btn-ghost btn-sm" data-a="activate" data-id="${c.id}">Aktifkan</button>` : ''}
+        </div></td></tr>`; }).join('')}</tbody></table>`
+      : `<div class="empty"><strong>Tidak ada perusahaan</strong>Coba ubah filter atau kata kunci.</div>`;
+  };
+  draw();
+  $('.seg', el).addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; coFilter = b.dataset.f; $$('.seg button', el).forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); });
+  $('#cq').addEventListener('input', e => { coQuery = e.target.value; draw(); });
+  $('#coTable').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) act[b.dataset.a](b.dataset.id); });
+}
+
+/* =========================================================
+   VIEW: PENGGUNA
+   ========================================================= */
+let userFilter = 'all', userQuery = '';
+function viewPengguna(el) {
+  const users = D().users.slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  const groups = [['all','Semua'],['seeker','Pencari kerja'],['company','Perusahaan'],['admin','Admin']];
+  const countOf = r => r === 'all' ? users.length : users.filter(u => u.role === r).length;
+  el.innerHTML = `
+    <div class="view-head"><div><h2>Pengguna</h2><p>Semua akun di KarirMaju beserta rolenya. Pengunjung tidak memiliki akun.</p></div>
+      <button class="btn btn-navy" type="button" id="uAdd">${ICON.plus}Tambah pengguna</button></div>
+    <section class="card">
+      <div class="list-tools">
+        <div class="seg" role="group" aria-label="Filter role">${groups.map(([k, l]) => `<button type="button" data-f="${k}" aria-pressed="${userFilter === k}">${l} <span class="n">${countOf(k)}</span></button>`).join('')}</div>
+        <label class="search">${ICON.search}<span class="sr-only">Cari pengguna</span><input type="search" id="uq" placeholder="Cari nama atau email…" value="${esc(userQuery)}"></label>
+      </div>
+      <div class="table-wrap" id="uTable"></div>
+    </section>`;
+  const draw = () => {
+    const q = userQuery.toLowerCase(), meId = DB.me().id;
+    const list = users.filter(u => (userFilter === 'all' || u.role === userFilter) && (!q || (u.name + ' ' + u.email).toLowerCase().includes(q)));
+    $('#uTable').innerHTML = list.length ? `<table class="responsive">
+      <thead><tr><th>Nama</th><th>Role</th><th>Detail</th><th>Status</th><th>Bergabung</th><th><span class="sr-only">Aksi</span></th></tr></thead>
+      <tbody>${list.map(u => `<tr>
+        <td><div class="who"><span class="av round">${esc(fmt.initials(u.name))}</span><div><span class="t-title">${esc(u.name)}${u.id === meId ? ' <span class="t-sub" style="display:inline">(kamu)</span>' : ''}</span><span class="t-sub">${esc(u.email)}</span></div></div></td>
+        <td data-label="Role"><span class="badge b-role plain">${DB.ROLE_LABEL[u.role]}</span></td>
+        <td data-label="Detail">${u.role === 'seeker' ? (u.jurusan ? `${esc(u.jurusan)}<span class="t-sub">IPK ${fmt.ipk(u.ipk)} · ${DB.getSaved(u.id).length} tersimpan</span>` : '<span class="t-sub">Profil belum lengkap</span>')
+          : u.role === 'company' ? esc(coName(u.companyId)) : '<span class="t-sub">Akses penuh</span>'}</td>
+        <td data-label="Status">${badge('user', u.status || 'active')}</td>
+        <td data-label="Bergabung">${fmt.date(u.createdAt)}</td>
+        <td><div class="row-actions"><button class="btn btn-ghost btn-sm" data-a="edit" data-id="${u.id}">Edit</button>${u.id === meId ? '' : (u.status === 'blocked'
+          ? `<button class="btn btn-ghost btn-sm" data-a="unblock" data-id="${u.id}">Aktifkan</button>`
+          : `<button class="btn btn-ghost btn-sm" data-a="block" data-id="${u.id}">Blokir</button>`)
+          + `<button class="btn btn-danger btn-sm" data-a="delete" data-id="${u.id}">Hapus</button>`}</div></td>
+      </tr>`).join('')}</tbody></table>`
+      : `<div class="empty"><strong>Tidak ada pengguna</strong>Coba ubah filter atau kata kunci.</div>`;
+  };
+  draw();
+  $('.seg', el).addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; userFilter = b.dataset.f; $$('.seg button', el).forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); });
+  $('#uq').addEventListener('input', e => { userQuery = e.target.value; draw(); });
+  $('#uAdd').addEventListener('click', () => userForm(null, () => Dash.refresh()));
+  $('#uTable').addEventListener('click', async e => {
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const u = D().users.find(x => x.id === b.dataset.id); if (!u) return;
+    if (b.dataset.a === 'edit') return userForm(u, () => Dash.refresh());
+    if (b.dataset.a === 'delete') {
+      const apps = DB.applications().filter(a => a.seekerUid === u.id).length;
+      const extra = u.role === 'seeker' ? ` Lowongan tersimpan dan ${apps} lamarannya juga ikut dihapus.`
+        : u.role === 'company' ? ' Data perusahaan dan lowongannya tetap ada dan bisa dikelola di menu Perusahaan.' : '';
+      if (!await Dash.confirm({ title:'Hapus akun?', message:`Akun ${u.name} (${u.email}) akan dihapus permanen dan tidak bisa masuk lagi.${extra} Tindakan ini tidak bisa dibatalkan.`, ok:'Hapus akun', danger:true })) return;
+      const r = DB.adminDeleteUser(u.id);
+      toast(r.ok ? 'Akun dihapus' : r.error); return Dash.refresh();
+    }
+    if (b.dataset.a === 'block') {
+      if (!await Dash.confirm({ title:'Blokir pengguna?', message:`${u.name} tidak bisa masuk sampai diaktifkan kembali.`, ok:'Blokir', danger:true })) return;
+      DB.updateUser(u.id, { status:'blocked' }); toast('Pengguna diblokir');
+    } else { DB.updateUser(u.id, { status:'active' }); toast('Pengguna diaktifkan'); }
+    draw();
+  });
+}
+
+/* Form tambah / edit pengguna. Kata sandi hanya diisi saat membuat akun dan langsung
+   dikirim ke Firebase Authentication: tidak disimpan di database dan tidak bisa dilihat. */
+function userForm(u, done) {
+  const isNew = !u; u = u || { role:'seeker', name:'', email:'', jurusan:'', ipk:'' };
+  const majors = DB.master().majors || [];
+  const d = document.createElement('dialog');
+  d.innerHTML = `<form class="dlg form" novalidate>
+    <button class="dlg-close" type="button" aria-label="Tutup">${ICON.x}</button>
+    <h2>${isNew ? 'Tambah pengguna' : 'Edit pengguna'}</h2>
+    <div class="form-grid">
+      ${isNew ? `<div class="f full"><label for="uRole">Role</label><select class="select" id="uRole"><option value="seeker">Pencari kerja</option><option value="company">Perusahaan</option></select></div>`
+        : `<div class="f full"><label for="uRoleRo">Role</label><input class="input" id="uRoleRo" value="${esc(DB.ROLE_LABEL[u.role])}" disabled></div>`}
+      <div class="f full"><label for="uName">Nama lengkap</label><input class="input" id="uName" value="${esc(u.name)}" autocomplete="off"><p class="err" id="uNameErr"></p></div>
+      <div class="f full"><label for="uEmail">Email</label><input class="input" id="uEmail" type="email" value="${esc(u.email)}" ${isNew ? '' : 'disabled'} autocomplete="off"><p class="err" id="uEmailErr"></p>
+        ${isNew ? '' : '<span class="hint">Email dipakai untuk login dan tidak dapat diubah.</span>'}</div>
+      ${isNew ? `<div class="f full"><label for="uPass">Kata sandi awal</label><input class="input" id="uPass" type="password" autocomplete="new-password"><p class="err" id="uPassErr"></p>
+        <span class="hint">Minimal 8 karakter. Sampaikan ke pemilik akun dan minta ia menggantinya setelah masuk. Kata sandi tidak disimpan dan tidak dapat dilihat kembali.</span></div>` : ''}
+      <div class="f" data-for="seeker"><label for="uJur">Jurusan</label><select class="select" id="uJur"><option value="">Pilih jurusan</option>${majors.map(m => `<option ${m === u.jurusan ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></div>
+      <div class="f" data-for="seeker"><label for="uIpk">IPK</label><input class="input" id="uIpk" type="number" min="0" max="4" step="0.01" value="${u.ipk ?? ''}"><p class="err" id="uIpkErr"></p></div>
+      ${isNew ? `<div class="f full" data-for="company"><label for="uCo">Nama perusahaan</label><input class="input" id="uCo"><p class="err" id="uCoErr"></p></div>
+      <div class="f" data-for="company"><label for="uCity">Kota</label><input class="input" id="uCity"></div>
+      <div class="f" data-for="company"><label for="uInd">Industri</label><input class="input" id="uInd"></div>` : ''}
+    </div>
+    <p class="err" id="uFormErr"></p>
+    <div class="form-actions"><button type="button" class="btn btn-ghost" data-cancel>Batal</button><button class="btn btn-navy" type="submit">${isNew ? 'Buat akun' : 'Simpan'}</button></div>
+  </form>`;
+  document.body.append(d);
+  const close = () => { d.close(); d.remove(); };
+  $('.dlg-close', d).onclick = close; $('[data-cancel]', d).onclick = close;
+  d.addEventListener('click', e => { if (e.target === d) close(); });
+  const role = () => isNew ? $('#uRole', d).value : u.role;
+  const sync = () => $$('[data-for]', d).forEach(x => { x.hidden = x.dataset.for !== role(); });
+  if (isNew) $('#uRole', d).addEventListener('change', sync);
+  sync();
+  const err = (id, msg) => { const i = $('#' + id, d); i.setAttribute('aria-invalid', 'true'); $('#' + id + 'Err', d).textContent = msg; i.focus(); return false; };
+  $('form', d).addEventListener('submit', async e => {
+    e.preventDefault();
+    $$('[aria-invalid]', d).forEach(x => x.removeAttribute('aria-invalid'));
+    $$('.err', d).forEach(x => { x.textContent = ''; });
+    const name = $('#uName', d).value.trim(), ipkRaw = $('#uIpk', d).value.trim(), jurusan = $('#uJur', d).value;
+    if (name.length < 3) return err('uName', 'Nama minimal 3 karakter.');
+    const ipk = ipkRaw === '' ? null : Number(ipkRaw);
+    if (role() === 'seeker' && ipk !== null && !(ipk >= 0 && ipk <= 4)) return err('uIpk', 'IPK antara 0,00 dan 4,00.');
+    if (!isNew) {
+      DB.updateUser(u.id, role() === 'seeker' ? { name, jurusan, ipk } : { name });
+      close(); toast('Pengguna diperbarui'); return done();
+    }
+    const email = $('#uEmail', d).value.trim(), password = $('#uPass', d).value;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err('uEmail', 'Format email belum benar.');
+    if (password.length < 8) return err('uPass', 'Kata sandi minimal 8 karakter.');
+    const extra = role() === 'company'
+      ? { companyName: $('#uCo', d).value.trim(), city: $('#uCity', d).value.trim(), industry: $('#uInd', d).value.trim() }
+      : { jurusan, ipk };
+    if (role() === 'company' && extra.companyName.length < 3) return err('uCo', 'Nama perusahaan minimal 3 karakter.');
+    const btn = $('[type=submit]', d); btn.disabled = true; btn.textContent = 'Membuat akun…';
+    const r = await DB.adminCreateUser({ role: role(), name, email, password, ...extra });
+    btn.disabled = false; btn.textContent = 'Buat akun';
+    if (!r.ok) {
+      if (r.field === 'email') return err('uEmail', r.error);
+      if (r.field === 'password') return err('uPass', r.error);
+      $('#uFormErr', d).textContent = r.error; return;
+    }
+    close(); toast('Akun dibuat'); done();
+  });
+  d.showModal(); $('#uName', d).focus();
+}
+
+/* =========================================================
+   VIEW: DATA MASTER
+   ========================================================= */
+function viewMaster(el) {
+  const m = DB.master();
+  const sections = [
+    ['categories', 'Kategori pekerjaan', 'Muncul sebagai chip filter di beranda.', j => j.kategori],
+    ['majors', 'Jurusan', 'Pilihan jurusan di form daftar, profil, dan form lowongan.', j => j.jurusan],
+    ['levels', 'Tingkat pengalaman', 'Pilihan tingkat di filter dan form lowongan.', j => j.level]
+  ];
+  el.innerHTML = `
+    <div class="view-head"><div><h2>Data master</h2><p>Daftar pilihan yang dipakai di seluruh platform.</p></div></div>
+    <div style="display:grid;gap:18px">${sections.map(([key, title, hint]) => `
+      <section class="card" data-key="${key}">
+        <div class="card-head"><div><h3>${title}</h3><span style="font-size:.78rem;color:var(--muted)">${hint}</span></div><span class="badge b-role plain">${m[key].length} item</span></div>
+        <div class="tag-editor">${m[key].map(v => `<span class="tag">${esc(v)}<button type="button" data-rm="${esc(v)}" aria-label="Hapus ${esc(v)}">${ICON.x}</button></span>`).join('')}</div>
+        <form class="tag-add"><label class="sr-only" for="add-${key}">Tambah ${title.toLowerCase()}</label><input class="input" id="add-${key}" placeholder="Tambah ${title.toLowerCase()}…" maxlength="40"><button class="btn btn-navy btn-sm" type="submit">${ICON.plus}Tambah</button></form>
+      </section>`).join('')}</div>`;
+
+  $$('section[data-key]', el).forEach(sec => {
+    const key = sec.dataset.key, use = sections.find(s => s[0] === key)[3];
+    $('form', sec).addEventListener('submit', e => {
+      e.preventDefault();
+      const inp = $('input', sec), v = inp.value.trim();
+      if (!v) return inp.focus();
+      if (m[key].some(x => x.toLowerCase() === v.toLowerCase())) return toast(`“${v}” sudah ada`);
+      DB.setMaster(key, [...m[key], v].sort((a, b) => a.localeCompare(b, 'id')));
+      toast(`“${v}” ditambahkan`); Dash.refresh();
+      setTimeout(() => $(`#add-${key}`)?.focus(), 0);
+    });
+    $('.tag-editor', sec).addEventListener('click', async e => {
+      const b = e.target.closest('[data-rm]'); if (!b) return;
+      const v = b.dataset.rm;
+      const used = D().jobs.filter(j => [].concat(use(j)).includes(v)).length;
+      if (!await Dash.confirm({ title:`Hapus “${v}”?`, message: used ? `${used} lowongan masih memakai nilai ini. Lowongan tersebut tidak berubah, tetapi “${v}” tidak bisa dipilih lagi.` : 'Nilai ini tidak dipakai lowongan mana pun.', ok:'Hapus', danger:true })) return;
+      DB.setMaster(key, m[key].filter(x => x !== v)); toast(`“${v}” dihapus`); Dash.refresh();
+    });
+  });
+}
+
+/* =========================================================
+   VIEW: TIPS KARIER
+   ========================================================= */
+function viewTips(el) {
+  $('#topActions').innerHTML = `<button class="btn btn-amber btn-sm" id="newTip">${ICON.plus}<span class="hide-sm">Artikel baru</span></button>`;
+  $('#newTip').onclick = () => editTip(null);
+  const tips = DB.tips();
+  el.innerHTML = `
+    <div class="view-head"><div><h2>Tips karier</h2><p>Artikel yang tampil di seksi “Tips karier” di beranda. Artikel draf tidak ditampilkan.</p></div></div>
+    <section class="card">${tips.length ? `<div class="list">${tips.map((t, i) => `
+      <div class="list-item">
+        <span class="av" style="background:var(--amber-50);color:var(--amber-700);font-family:var(--font-head)">${String(i + 1).padStart(2, '0')}</span>
+        <div class="grow"><strong>${esc(t.title)}</strong><small>${esc(t.read)} baca · ${esc(t.lead)}</small></div>
+        <label class="switch" title="${t.published ? 'Tayang' : 'Draf'}"><input type="checkbox" data-pub="${t.id}" ${t.published ? 'checked' : ''} aria-label="Tayangkan ${esc(t.title)}"><span class="hide-sm" style="font-size:.78rem;color:var(--muted);min-width:44px">${t.published ? 'Tayang' : 'Draf'}</span></label>
+        <button class="icon-btn sm" data-edit="${t.id}" aria-label="Edit ${esc(t.title)}">${ICON.edit}</button>
+        <button class="icon-btn sm danger" data-del="${t.id}" aria-label="Hapus ${esc(t.title)}">${ICON.trash}</button>
+      </div>`).join('')}</div>` : `<div class="empty"><strong>Belum ada artikel</strong>Tulis artikel pertama untuk pencari kerja.</div>`}</section>`;
+
+  el.addEventListener('change', e => {
+    const t = e.target.closest('[data-pub]'); if (!t) return;
+    DB.saveTip({ id: t.dataset.pub, published: t.checked }); toast(t.checked ? 'Artikel ditayangkan' : 'Artikel disimpan sebagai draf'); Dash.refresh();
+  });
+  el.addEventListener('click', async e => {
+    const ed = e.target.closest('[data-edit]'), del = e.target.closest('[data-del]');
+    if (ed) editTip(ed.dataset.edit);
+    if (del) {
+      const t = DB.tips().find(x => x.id === del.dataset.del);
+      if (await Dash.confirm({ title:'Hapus artikel?', message:`“${t.title}” akan dihapus permanen.`, ok:'Hapus', danger:true })) { DB.removeTip(t.id); toast('Artikel dihapus'); Dash.refresh(); }
+    }
+  });
+}
+function editTip(id) {
+  const t = id ? DB.tips().find(x => x.id === id) : { title:'', lead:'', read:'3 menit', cta:'Baca selengkapnya', body:'', published:false };
+  const d = document.createElement('dialog'); d.className = 'wide';
+  d.innerHTML = `<form class="dlg form" novalidate>
+    <button class="dlg-close" type="button" aria-label="Tutup">${ICON.x}</button>
+    <h2>${id ? 'Edit artikel' : 'Artikel baru'}</h2>
+    <div class="form-grid">
+      <div class="f full"><label for="tTitle">Judul</label><input class="input" id="tTitle" value="${esc(t.title)}"><p class="err" id="tTitleErr"></p></div>
+      <div class="f full"><label for="tLead">Ringkasan (tampil di kartu)</label><input class="input" id="tLead" value="${esc(t.lead)}"></div>
+      <div class="f"><label for="tRead">Lama baca</label><input class="input" id="tRead" value="${esc(t.read)}"></div>
+      <div class="f"><label for="tCta">Teks tombol</label><input class="input" id="tCta" value="${esc(t.cta)}"></div>
+      <div class="f full"><label for="tBody">Isi artikel</label><textarea class="textarea" id="tBody" style="min-height:200px;font-family:ui-monospace,Consolas,monospace;font-size:.82rem">${esc(t.body)}</textarea>
+        <span class="hint">Format HTML sederhana: &lt;p&gt;, &lt;h3&gt;, &lt;ul&gt;&lt;li&gt;, &lt;strong&gt;, &lt;p class="callout"&gt;.</span></div>
+      <label class="switch full"><input type="checkbox" id="tPub" ${t.published ? 'checked' : ''}>Tayangkan di beranda</label>
+    </div>
+    <div class="form-actions"><button type="button" class="btn btn-ghost" data-cancel>Batal</button><button class="btn btn-navy" type="submit">Simpan artikel</button></div>
+  </form>`;
+  document.body.append(d);
+  const close = () => { d.close(); d.remove(); };
+  $('.dlg-close', d).onclick = close; $('[data-cancel]', d).onclick = close;
+  d.addEventListener('click', e => { if (e.target === d) close(); });
+  $('form', d).addEventListener('submit', e => {
+    e.preventDefault();
+    const title = $('#tTitle', d).value.trim();
+    if (title.length < 5) { $('#tTitle', d).setAttribute('aria-invalid', 'true'); $('#tTitleErr', d).textContent = 'Judul minimal 5 karakter.'; return $('#tTitle', d).focus(); }
+    DB.saveTip({ ...(id ? { id } : {}), title, lead: $('#tLead', d).value.trim(), read: $('#tRead', d).value.trim() || '3 menit',
+      cta: $('#tCta', d).value.trim() || 'Baca selengkapnya', body: $('#tBody', d).value, published: $('#tPub', d).checked });
+    close(); toast('Artikel disimpan'); Dash.refresh();
+  });
+  d.showModal(); $('#tTitle', d).focus();
+}
+
+/* =========================================================
+   VIEW: PENGATURAN (reset data demo)
+   ========================================================= */
+function viewPengaturan(el) {
+  const fire = DB.mode === 'firebase';
+  el.innerHTML = `
+    <div class="view-head"><div><h2>Pengaturan</h2><p>Koneksi database dan pemeliharaan data.</p></div></div>
+    <section class="card card-pad" style="max-width:640px;margin-bottom:16px">
+      <h3 style="font-size:1.05rem;margin-bottom:8px">Database</h3>
+      ${fire
+        ? `<p style="font-size:.88rem;color:var(--muted)">Terhubung ke <strong>Firebase</strong> (project <span class="mono">${esc(DB.projectId)}</span>): Authentication untuk akun dan Cloud Firestore untuk data. Perubahan tersimpan online dan langsung tampil di semua perangkat.</p>`
+        : `<p style="font-size:.88rem;color:var(--muted)"><strong>Mode lokal</strong>: data contoh tersimpan di browser ini saja. Isi <span class="mono">js/firebase-config.js</span> lalu buka <a href="setup.html">setup.html</a> untuk menghubungkan Firebase.</p>`}
+    </section>
+    <section class="card card-pad" style="max-width:640px">
+      <h3 style="font-size:1.05rem;margin-bottom:8px">${fire ? 'Pulihkan data contoh' : 'Kembalikan data demo'}</h3>
+      <p style="font-size:.88rem;color:var(--muted);margin-bottom:16px">${fire
+        ? 'Menulis ulang 5 perusahaan dan 30 lowongan contoh, tips, dan data master ke Firestore. Perusahaan dan lowongan lain di luar data contoh akan dihapus. Akun pengguna tidak dihapus.'
+        : 'Menghapus semua perubahan (lowongan baru, akun baru, moderasi) dan mengembalikan data contoh awal. Berguna sebelum presentasi.'}</p>
+      <button class="btn btn-danger" id="resetBtn">${ICON.reset}${fire ? 'Pulihkan data contoh' : 'Reset data demo'}</button>
+    </section>`;
+  $('#resetBtn').onclick = async e => {
+    if (!await Dash.confirm({ title: fire ? 'Pulihkan data contoh?' : 'Reset semua data demo?',
+      message: fire ? 'Perusahaan dan lowongan di luar data contoh akan dihapus, dan perubahan pada data contoh akan ditimpa.' : 'Semua perubahan di prototipe ini akan hilang dan tidak bisa dikembalikan.',
+      ok: fire ? 'Pulihkan' : 'Reset data', danger:true })) return;
+    const btn = e.target.closest('button'); btn.disabled = true;
+    try {
+      await DB.reset();
+      if (!fire) await DB.demoLogin('admin');
+      toast('Data contoh dipulihkan'); Dash.refresh();
+    } catch (err) { toast('Gagal: ' + (err.message || err)); btn.disabled = false; }
+  };
+}
+
+/* =========================================================
+   MULAI
+   ========================================================= */
+Dash.start({
+  role: 'admin',
+  roleTag: 'ADMIN',
+  demoUserId: 'u-admin',
+  titleSuffix: 'Panel Admin KarirMaju',
+  nav: [
+    { section:'UTAMA' },
+    { id:'ringkasan', label:'Ringkasan', icon:'home' },
+    { id:'moderasi', label:'Moderasi lowongan', icon:'shield', badge: () => DB.raw().jobs.filter(j => j.status === 'pending').length },
+    { id:'perusahaan', label:'Perusahaan', icon:'building', badge: () => DB.raw().companies.filter(c => c.status === 'pending').length },
+    { id:'pengguna', label:'Pengguna', icon:'users' },
+    { section:'KONTEN' },
+    { id:'master', label:'Data master', icon:'list' },
+    { id:'tips', label:'Tips karier', icon:'book' },
+    { id:'pengaturan', label:'Pengaturan', icon:'reset' }
+  ],
+  render(id, el, param) {
+    ({ ringkasan:viewRingkasan, moderasi:viewModerasi, perusahaan:viewPerusahaan, pengguna:viewPengguna,
+       master:viewMaster, tips:viewTips, pengaturan:viewPengaturan })[id](el, param);
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Setup Firebase · KarirMaju</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/dashboard.css">
+<script>try{localStorage.removeItem('km_theme')}catch(e){}</script>
+<script src="js/firebase-config.js"></script>
+<script src="js/akun.local.js" onerror="window.KM_ACCOUNTS=null"></script>
+<script src="js/db.js"></script>
+<script src="js/dashboard.js"></script>
+<style>
+  .setup{max-width:720px;margin:0 auto;padding:40px 20px 64px}
+  .setup .logo{display:inline-flex;align-items:center;gap:10px;font-family:var(--font-head);font-weight:700;font-size:1.2rem;color:var(--heading);margin-bottom:20px}
+  .setup h1{font-size:1.7rem;margin-bottom:6px}
+  .setup > p{color:var(--muted);margin-bottom:24px}
+  .step{padding:22px 24px;margin-bottom:14px}
+  .step h2{font-size:1.05rem;display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .step h2 .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--brand);color:#fff;font:700 .8rem/1 var(--font-body);flex:none}
+  .step.done h2 .n{background:#1f8a5b}
+  .step p, .step li{font-size:.88rem;color:var(--muted)}
+  .step ol{padding-left:20px;display:grid;gap:4px;margin:8px 0 0}
+  .step .form-grid{margin-top:14px}
+  .step .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .log{margin-top:12px;display:grid;gap:4px;font-size:.82rem}
+  .log div{display:flex;gap:8px}
+  .log .ok{color:#1f8a5b}.log .bad{color:#c0392b}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:.85em;background:var(--bg);padding:1px 5px;border-radius:5px}
+  [disabled]{opacity:.55;pointer-events:none}
+</style>
+</head>
+<body>
+<main class="setup">
+  <a href="index.html" class="logo"><span class="logo-mark">K</span>KarirMaju</a>
+  <h1>Setup Firebase</h1>
+  <p>Halaman ini dipakai <strong>sekali saja</strong> untuk menyiapkan database: membuat akun admin, mengisi data contoh, dan membuat akun demo.</p>
+  <div id="steps"></div>
+</main>
+
+<script>
+'use strict';
+const { $, esc, toast } = Dash;
+const S = DB.SETTINGS;
+const ACC = Array.isArray(window.KM_ACCOUNTS) ? window.KM_ACCOUNTS : [];
+const ADMIN = ACC.find(a => a.role === 'admin' && a.email === S.adminEmail);
+const log = (el, msg, ok = true) => { el.insertAdjacentHTML('beforeend', `<div class="${ok ? 'ok' : 'bad'}">${ok ? '✓' : '✕'} ${esc(msg)}</div>`); };
+
+function render() {
+  if (DB.mode !== 'firebase') {
+    $('#steps').innerHTML = `
+      <section class="card step">
+        <h2><span class="n">1</span>Isi konfigurasi Firebase</h2>
+        <p>Website masih berjalan dalam <strong>mode lokal</strong> karena <code>js/firebase-config.js</code> belum diisi.</p>
+        <ol>
+          <li>Buka <a href="https://console.firebase.google.com" target="_blank" rel="noopener">console.firebase.google.com</a> dan buat project.</li>
+          <li>Aktifkan <strong>Authentication → Email/Password</strong> dan <strong>Firestore Database</strong>.</li>
+          <li>Project settings → <em>Your apps</em> → tambah Web app → salin <code>firebaseConfig</code> ke <code>js/firebase-config.js</code>.</li>
+          <li>Pasang isi <code>firestore.rules</code> di tab <em>Rules</em> Firestore, lalu muat ulang halaman ini.</li>
+        </ol>
+        <p style="margin-top:10px">Panduan lengkap ada di <code>PANDUAN-FIREBASE.md</code>.</p>
+      </section>`;
+    return;
+  }
+
+  const me = DB.me();
+  const isAdmin = me && me.role === 'admin';
+  $('#steps').innerHTML = `
+    <section class="card step done">
+      <h2><span class="n">✓</span>Terhubung ke Firebase</h2>
+      <p>Project <code>${esc(DB.projectId)}</code>.</p>
+    </section>
+
+    <section class="card step ${isAdmin ? 'done' : ''}" id="s1">
+      <h2><span class="n">${isAdmin ? '✓' : '1'}</span>Akun admin</h2>
+      ${isAdmin
+        ? `<p>Masuk sebagai <strong>${esc(me.name)}</strong> (${esc(me.email)}).</p>`
+        : `<p>Buat (atau masuk ke) akun admin dengan email <code>${esc(S.adminEmail)}</code>. Email ini harus sama dengan yang tertulis di <code>firestore.rules</code>.</p>
+           <form class="form-grid" id="adminForm" novalidate>
+             <div class="f"><label for="adName">Nama admin</label><input class="input" id="adName" value="${esc(ADMIN ? ADMIN.name : 'Admin KarirMaju')}" required></div>
+             ${ADMIN
+               ? '<p style="grid-column:1/-1">Kata sandi admin diambil dari <code>js/akun.local.js</code>.</p>'
+               : '<div class="f"><label for="adPass">Kata sandi (min. 8 karakter)</label><input class="input" id="adPass" type="password" autocomplete="new-password" required></div>'}
+             <div class="actions" style="grid-column:1/-1"><button class="btn btn-navy" type="submit">Buat / masuk akun admin</button></div>
+           </form>`}
+      <div class="log" id="log1"></div>
+    </section>
+
+    <section class="card step" id="s2" ${isAdmin ? '' : 'disabled'}>
+      <h2><span class="n">2</span>Isi data contoh</h2>
+      <p>Menulis 5 perusahaan, 30 lowongan (28 tayang, 2 menunggu review), 3 tips karier, dan data master ke Firestore. Perusahaan dan lowongan lama di luar data ini dihapus.</p>
+      <div class="actions"><button class="btn btn-navy" id="seedBtn" type="button">Isi data contoh</button></div>
+      <div class="log" id="log2"></div>
+    </section>
+
+    <section class="card step" id="s3" ${isAdmin ? '' : 'disabled'}>
+      <h2><span class="n">3</span>Akun pengguna</h2>
+      ${ACC.length
+        ? `<p>Membuat ${ACC.length - 1} akun dari <code>js/akun.local.js</code>: ${ACC.filter(a => a.role !== 'admin').map(a => `<strong>${esc(a.name)}</strong> (${esc(DB.ROLE_LABEL[a.role].toLowerCase())}${a.companyId ? ', ' + esc(a.companyId) : ''})`).join(', ')}.</p>
+           <div class="actions"><button class="btn btn-navy" id="demoBtn" type="button">Buat akun pengguna</button></div>`
+        : `<p>File <code>js/akun.local.js</code> tidak ditemukan, jadi akun pengguna tidak dibuat dari halaman ini.</p>`}
+      <div class="log" id="log3"></div>
+    </section>
+
+    <section class="card step" ${isAdmin ? '' : 'disabled'}>
+      <h2><span class="n">4</span>Selesai</h2>
+      <p>Buka panel admin atau beranda. Setelah setup, halaman ini boleh dihapus dari hosting.</p>
+      <div class="actions"><a class="btn btn-navy" href="admin.html">Buka panel admin</a><a class="btn btn-ghost" href="index.html">Ke beranda</a></div>
+    </section>`;
+
+  if (!isAdmin) $('#adminForm').addEventListener('submit', createAdmin);
+  else {
+    $('#seedBtn').onclick = seed;
+    if ($('#demoBtn')) $('#demoBtn').onclick = demos;
+  }
+}
+
+/* 1) Admin: buat akun Auth (atau masuk bila sudah ada), lalu profil users/{uid} role admin */
+async function createAdmin(e) {
+  e.preventDefault();
+  const out = $('#log1'); out.innerHTML = '';
+  const name = $('#adName').value.trim(), pass = ADMIN ? ADMIN.password : $('#adPass').value;
+  if (name.length < 3 || pass.length < 8) return log(out, 'Isi nama (min. 3 huruf) dan kata sandi (min. 8 karakter).', false);
+  const btn = e.submitter; btn.disabled = true;
+  try {
+    const { auth, U, F, db } = await DB.firebase();
+    let cred;
+    try { cred = await U.createUserWithEmailAndPassword(auth, S.adminEmail, pass); log(out, 'Akun admin dibuat di Authentication'); }
+    catch (err) {
+      if (err.code !== 'auth/email-already-in-use') throw err;
+      cred = await U.signInWithEmailAndPassword(auth, S.adminEmail, pass); log(out, 'Akun admin sudah ada, berhasil masuk');
+    }
+    const ref = F.doc(db, 'users', cred.user.uid);
+    const snap = await F.getDoc(ref);
+    if (!snap.exists()) {
+      await F.setDoc(ref, { role:'admin', name, email: S.adminEmail, status:'active', createdAt: new Date().toISOString() });
+      log(out, 'Profil admin disimpan di Firestore (users)');
+    }
+    await DB.login(S.adminEmail, pass);   // muat ulang sesi & data sebagai admin
+    toast('Admin siap'); render();
+  } catch (err) {
+    console.error(err);
+    log(out, explain(err), false); btn.disabled = false;
+  }
+}
+
+/* 2) Data contoh */
+async function seed(e) {
+  const out = $('#log2'); out.innerHTML = ''; e.target.disabled = true;
+  try { await DB.seedRemote(); log(out, 'Perusahaan, lowongan, tips, dan data master tersimpan'); $('#s2').classList.add('done'); }
+  catch (err) { console.error(err); log(out, explain(err), false); }
+  e.target.disabled = false;
+}
+
+/* 3) Akun pengguna — dibuat lewat "app kedua" agar admin tetap masuk */
+async function demos(e) {
+  const out = $('#log3'); out.innerHTML = ''; e.target.disabled = true;
+  try {
+    const { A, U, F, db, app } = await DB.firebase();
+    const second = A.getApps().find(a => a.name === 'setup-demo') || A.initializeApp(app.options, 'setup-demo');
+    const auth2 = U.getAuth(second);
+    const account = async (email, pass, oldPass) => {
+      try { return (await U.createUserWithEmailAndPassword(auth2, email, pass)).user.uid; }
+      catch (err) {
+        if (err.code !== 'auth/email-already-in-use') throw err;
+        try { return (await U.signInWithEmailAndPassword(auth2, email, pass)).user.uid; }
+        catch (err2) {
+          if (!oldPass || !/invalid-credential|wrong-password/.test(err2.code)) throw err2;
+          const u = (await U.signInWithEmailAndPassword(auth2, email, oldPass)).user;
+          await U.updatePassword(u, pass);           // kata sandi lama → baru
+          log($('#log3'), `Kata sandi ${email} diperbarui`);
+          return u.uid;
+        }
+      }
+    };
+    const now = new Date().toISOString();
+
+    for (const a of ACC.filter(x => x.role !== 'admin')) {
+      const uid = await account(a.email, a.password, a.oldPassword);
+      const status = a.status || 'active';
+      const old = await F.getDoc(F.doc(db, 'users', uid));
+      const createdAt = (old.exists() && old.data().createdAt) || now;
+      if (a.role === 'seeker') {
+        await F.setDoc(F.doc(db, 'users', uid), { role:'seeker', name:a.name, email:a.email, jurusan:a.jurusan || 'Teknik Informatika', ipk:a.ipk || 3.4, status, createdAt });
+        if (status === 'active' && !(await F.getDoc(F.doc(db, 'saved', uid))).exists()) await F.setDoc(F.doc(db, 'saved', uid), { ids:[] });
+      } else {
+        // Akun perusahaan nonaktif tidak boleh menghidupkan kembali perusahaan lama
+        if (status === 'active') await F.setDoc(F.doc(db, 'companies', a.companyId), { ownerUid: uid }, { merge: true });
+        await F.setDoc(F.doc(db, 'users', uid), { role:'company', name:a.name, email:a.email, companyId:a.companyId, status, createdAt });
+      }
+      log(out, `${DB.ROLE_LABEL[a.role]}: ${a.email}${a.companyId && DB.company(a.companyId) ? ' (' + DB.company(a.companyId).name + ')' : ''}${status === 'blocked' ? ' — dinonaktifkan' : ''}`);
+      await U.signOut(auth2);
+    }
+    $('#s3').classList.add('done');
+  } catch (err) { console.error(err); log(out, explain(err), false); }
+  e.target.disabled = false;
+}
+
+function explain(err) {
+  const c = (err && err.code) || '';
+  if (c.includes('permission-denied')) return 'Ditolak oleh aturan keamanan. Pastikan firestore.rules sudah dipasang dan email admin di rules sama dengan adminEmail.';
+  if (c.includes('operation-not-allowed')) return 'Aktifkan Authentication → Sign-in method → Email/Password di Firebase Console.';
+  if (c.includes('invalid-credential') || c.includes('wrong-password')) return 'Akun sudah ada, tetapi kata sandinya berbeda.';
+  if (c.includes('unauthorized-domain')) return 'Tambahkan domain ini di Authentication → Settings → Authorized domains.';
+  if (c.includes('not-found') || c.includes('unavailable')) return 'Firestore belum dibuat. Buka Firestore Database → Create database.';
+  return (err && err.message) || String(err);
+}
+
+DB.onError(msg => toast(msg));
+DB.ready.then(render);
+</script>
+</body>
+</html>

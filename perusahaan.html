@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Perusahaan · KarirMaju</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b2f7a'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='17' fill='%23f59e0b' text-anchor='middle'%3EK%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>try{localStorage.removeItem('km_theme')}catch(e){}</script>
+<link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+<noscript>Aktifkan JavaScript untuk membuka dashboard.</noscript>
+
+<script src="js/firebase-config.js"></script>
+<script src="js/db.js"></script>
+<script src="js/password.js"></script>
+<script src="js/dashboard.js"></script>
+<script>
+'use strict';
+const { $, $$, esc, fmt, ICON, badge, jobStatus, toast } = Dash;
+
+const me = () => DB.me();
+const company = () => DB.company(me().companyId);
+const myJobs = () => DB.jobsOf(me().companyId).sort((a, b) => new Date(b.postedAt) - new Date(a.postedAt));
+
+/* =========================================================
+   VIEW: RINGKASAN
+   ========================================================= */
+function viewRingkasan(el) {
+  const c = company(), jobs = myJobs();
+  const count = s => jobs.filter(j => jobStatus(j) === s).length;
+  const views = jobs.reduce((s, j) => s + (j.views || 0), 0);
+  const apps = myApps(), fresh = apps.filter(a => a.status === 'sent');
+  const savedTotal = jobs.reduce((s, j) => s + DB.savedCount(j.id), 0);
+  const rejected = jobs.filter(j => j.status === 'rejected');
+  const live = jobs.filter(j => jobStatus(j) === 'active').sort((a, b) => b.views - a.views).slice(0, 5);
+  const maxV = Math.max(1, ...live.map(j => j.views));
+  const first = me().name.split(/\s+/)[0];
+
+  $('#topActions').innerHTML = `<a href="#pasang" class="btn btn-amber btn-sm">${ICON.plus}<span class="hide-sm">Pasang lowongan</span></a>`;
+
+  el.innerHTML = `
+    <div class="view-head"><div>
+      <h2>Halo, ${esc(first)} 👋</h2>
+      <p>Ringkasan lowongan ${esc(c.name)} di KarirMaju.</p>
+    </div></div>
+
+    ${c.status === 'pending' ? `<div class="callout warn">${ICON.alert}<div><strong>Perusahaan sedang diverifikasi admin</strong>Kamu tetap bisa menyiapkan lowongan. Lowongan baru tayang setelah perusahaan terverifikasi dan lowongan disetujui. Lengkapi <a class="link" href="#profil">profil perusahaan</a> agar verifikasi lebih cepat.</div></div>` : ''}
+    ${c.status === 'suspended' ? `<div class="callout danger">${ICON.alert}<div><strong>Akun perusahaan ditangguhkan</strong>Semua lowongan disembunyikan dari situs. Hubungi admin KarirMaju untuk informasi lebih lanjut.</div></div>` : ''}
+    ${fresh.length ? `<div class="callout info">${ICON.inbox}<div><strong>${fresh.length} pelamar baru</strong>${esc(fresh.slice(0, 2).map(a => a.name).join(', '))}${fresh.length > 2 ? ' dan lainnya' : ''} menunggu ditinjau. <a class="link" href="#pelamar/sent">Lihat pelamar baru</a></div></div>` : ''}
+    ${rejected.length ? `<div class="callout danger">${ICON.info}<div><strong>${rejected.length} lowongan ditolak admin</strong>Perbaiki sesuai catatan admin, lalu ajukan ulang. <a class="link" href="#lowongan/rejected">Lihat lowongan ditolak</a></div></div>` : ''}
+
+    <div class="stats">
+      <div class="card stat"><span class="ico green">${ICON.check}</span><b>${count('active')}</b><span>Lowongan tayang</span></div>
+      <div class="card stat"><span class="ico amber">${ICON.shield}</span><b>${count('pending')}</b><span>Menunggu review</span></div>
+      <div class="card stat"><span class="ico">${ICON.eye}</span><b>${fmt.n(views)}</b><span>Total dilihat</span></div>
+      <a class="card stat" href="#pelamar" style="color:inherit"><span class="ico">${ICON.inbox}</span><b>${fmt.n(apps.length)}</b><span>Pelamar${fresh.length ? ` · <strong style="display:inline;color:var(--amber-700)">${fresh.length} baru</strong>` : ''}</span></a>
+    </div>
+
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-head"><h3>Lowongan terbaru</h3><a href="#lowongan">Lihat semua</a></div>
+        ${jobs.length ? `<div class="list">${jobs.slice(0, 5).map(j => `
+          <div class="list-item">
+            <div class="grow"><strong>${esc(j.title)}</strong><small>${esc(j.kategori)} · ${esc(j.mode)} · diposting ${fmt.ago(j.postedAt)}</small></div>
+            ${badge('job', jobStatus(j))}
+          </div>`).join('')}</div>`
+        : `<div class="empty"><strong>Belum ada lowongan</strong>Pasang lowongan pertamamu untuk menjangkau fresh graduate.<br><a href="#pasang" class="btn btn-navy btn-sm">${ICON.plus}Pasang lowongan</a></div>`}
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h3>Paling banyak dilihat</h3><span class="t-sub" style="font-size:.76rem;color:var(--muted)">${fmt.n(savedTotal)}× disimpan pencari kerja</span></div>
+        ${live.length ? `<div class="bars">${live.map(j => `
+          <div class="bar-row"><span title="${esc(j.title)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(j.title)}</span><span class="track"><i style="width:${Math.round(j.views / maxV * 100)}%"></i></span><b>${fmt.n(j.views)}</b></div>`).join('')}</div>`
+        : `<div class="empty">Statistik muncul setelah lowongan tayang.</div>`}
+      </section>
+    </div>`;
+}
+
+/* =========================================================
+   VIEW: LOWONGAN SAYA
+   ========================================================= */
+let jobFilter = 'all', jobQuery = '';
+function viewLowongan(el, param) {
+  if (param) jobFilter = param;
+  $('#topActions').innerHTML = `<a href="#pasang" class="btn btn-amber btn-sm">${ICON.plus}<span class="hide-sm">Pasang lowongan</span></a>`;
+  const jobs = myJobs();
+  const groups = [['all','Semua'],['active','Tayang'],['pending','Menunggu'],['rejected','Ditolak'],['closed','Ditutup'],['expired','Kedaluwarsa']];
+  const countOf = s => s === 'all' ? jobs.length : jobs.filter(j => jobStatus(j) === s).length;
+
+  el.innerHTML = `
+    <div class="view-head"><div><h2>Lowongan saya</h2><p>Kelola status, statistik, dan isi lowongan perusahaanmu.</p></div></div>
+    <section class="card">
+      <div class="list-tools">
+        <div class="seg" role="group" aria-label="Filter status">${groups.map(([k, l]) =>
+          `<button type="button" data-f="${k}" aria-pressed="${jobFilter === k}">${l} <span class="n">${countOf(k)}</span></button>`).join('')}</div>
+        <label class="search">${ICON.search}<span class="sr-only">Cari lowongan</span><input type="search" id="jq" placeholder="Cari posisi…" value="${esc(jobQuery)}"></label>
+      </div>
+      <div class="table-wrap" id="jobTable"></div>
+    </section>`;
+
+  const draw = () => {
+    const q = jobQuery.toLowerCase();
+    const list = jobs.filter(j => (jobFilter === 'all' || jobStatus(j) === jobFilter) && (!q || j.title.toLowerCase().includes(q)));
+    $('#jobTable').innerHTML = list.length ? `<table class="responsive">
+      <thead><tr><th>Posisi</th><th>Status</th><th>Dilihat</th><th>Pelamar</th><th>Disimpan</th><th>Batas</th><th><span class="sr-only">Aksi</span></th></tr></thead>
+      <tbody>${list.map(j => {
+        const s = jobStatus(j);
+        return `<tr>
+          <td><button type="button" class="t-title" data-act="view" data-id="${j.id}" style="text-align:left">${esc(j.title)}</button>
+            <span class="t-sub">${esc(j.kategori)} · ${esc(j.mode)} · ${fmt.gaji(j)}</span>
+            ${s === 'rejected' && j.rejectReason ? `<span class="t-sub" style="color:var(--red-700);margin-top:4px">Catatan admin: ${esc(j.rejectReason)}</span>` : ''}</td>
+          <td data-label="Status">${badge('job', s)}</td>
+          <td class="num" data-label="Dilihat">${fmt.n(j.views)}</td>
+          <td class="num" data-label="Pelamar">${(n => n ? `<a class="link" href="#pelamar" data-job="${j.id}">${n}</a>` : '0')(DB.applicationsOf(me().companyId).filter(a => a.jobId === j.id && a.status !== 'withdrawn').length)}</td>
+          <td class="num" data-label="Disimpan">${fmt.n(DB.savedCount(j.id))}</td>
+          <td data-label="Batas">${fmt.date(j.closesAt)}</td>
+          <td><div class="row-actions">
+            <a class="icon-btn sm" href="#pasang/${j.id}" aria-label="Edit ${esc(j.title)}" title="Edit">${ICON.edit}</a>
+            ${s === 'active' ? `<button class="icon-btn sm" data-act="close" data-id="${j.id}" aria-label="Tutup lowongan ${esc(j.title)}" title="Tutup lowongan">${ICON.x}</button>` : ''}
+            ${s === 'closed' ? `<button class="icon-btn sm" data-act="reopen" data-id="${j.id}" aria-label="Buka kembali ${esc(j.title)}" title="Buka kembali">${ICON.reset}</button>` : ''}
+            <button class="icon-btn sm danger" data-act="delete" data-id="${j.id}" aria-label="Hapus ${esc(j.title)}" title="Hapus">${ICON.trash}</button>
+          </div></td>
+        </tr>`; }).join('')}</tbody></table>`
+      : `<div class="empty"><strong>Tidak ada lowongan</strong>${jobs.length ? 'Coba ubah filter atau kata kunci.' : 'Pasang lowongan pertamamu.'}${jobs.length ? '' : `<br><a href="#pasang" class="btn btn-navy btn-sm">${ICON.plus}Pasang lowongan</a>`}</div>`;
+  };
+  draw();
+
+  $('.seg', el).addEventListener('click', e => {
+    const b = e.target.closest('[data-f]'); if (!b) return;
+    jobFilter = b.dataset.f; $$('.seg button', el).forEach(x => x.setAttribute('aria-pressed', x === b)); draw();
+  });
+  $('#jq').addEventListener('input', e => { jobQuery = e.target.value; draw(); });
+  $('#jobTable').addEventListener('click', async e => {
+    const jl = e.target.closest('[data-job]'); if (jl) { appJob = jl.dataset.job; appFilter = 'all'; return; }
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const j = DB.job(b.dataset.id);
+    if (b.dataset.act === 'view') return previewJob(j);
+    if (b.dataset.act === 'close') {
+      if (await Dash.confirm({ title:'Tutup lowongan?', message:`“${j.title}” tidak akan tampil lagi di situs. Kamu bisa membukanya kembali nanti.`, ok:'Tutup lowongan' })) {
+        DB.updateJob(j.id, { status:'closed' }); toast('Lowongan ditutup'); Dash.refresh();
+      }
+    }
+    if (b.dataset.act === 'reopen') {
+      if (DB.isExpired(j)) { toast('Batas waktunya sudah lewat. Ubah tanggal batas dulu.'); return Dash.go('pasang/' + j.id); }
+      DB.updateJob(j.id, { status:'active' }); toast('Lowongan dibuka kembali'); Dash.refresh();
+    }
+    if (b.dataset.act === 'delete') {
+      if (await Dash.confirm({ title:'Hapus lowongan?', message:`“${j.title}” akan dihapus permanen beserta statistiknya. Tindakan ini tidak bisa dibatalkan.`, ok:'Hapus permanen', danger:true })) {
+        DB.removeJob(j.id); toast('Lowongan dihapus'); Dash.refresh();
+      }
+    }
+  });
+}
+
+/* Pratinjau seperti yang dilihat pencari kerja */
+function previewJob(j) {
+  const d = document.createElement('dialog');
+  d.innerHTML = `<div class="dlg">
+    <button class="dlg-close" type="button" aria-label="Tutup">${ICON.x}</button>
+    <span class="badge b-role plain" style="margin-bottom:10px">Pratinjau untuk pencari kerja</span>
+    <h2>${esc(j.title)}</h2>
+    <p class="sub">${esc(company().name)} · ${j.mode === 'Remote' ? 'Remote' : esc(j.city) + ' · ' + esc(j.mode)}</p>
+    <p style="font-family:var(--font-head);font-weight:700;font-size:1.3rem;color:var(--heading)">${fmt.gaji(j)} <small style="font-family:var(--font-body);font-size:.78rem;color:var(--muted);font-weight:500">per bulan</small></p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><span class="chip" style="background:var(--amber-50);color:var(--amber-700)">IPK min ${fmt.ipk(j.ipk)}</span><span class="chip" style="background:var(--green-50);color:var(--green-700)">${esc(j.level)}</span><span class="chip">${esc(j.kategori)}</span></div>
+    <h3 class="dlg-label">Jurusan yang diterima</h3>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">${j.jurusan.map(m => `<span class="chip">${esc(m)}</span>`).join('')}</div>
+    <h3 class="dlg-label">Deskripsi</h3><p style="font-size:.9rem">${esc(j.desc)}</p>
+    <h3 class="dlg-label">Persyaratan</h3><ul class="req">${j.syarat.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
+    ${(j.skills || []).length ? `<h3 class="dlg-label">Skill</h3><p style="display:flex;flex-wrap:wrap;gap:6px">${j.skills.map(s => `<span class="badge b-active">${esc(s)}</span>`).join('')}</p>` : ''}
+    ${(j.benefits || []).length ? `<h3 class="dlg-label">Benefit</h3><ul class="req">${j.benefits.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}
+    <p style="font-size:.78rem;color:var(--muted);margin-top:16px">${fmt.left(j.closesAt)} · Pelamar mengirim lamaran lewat tombol “Lamar” di KarirMaju</p>
+  </div>`;
+  document.body.append(d);
+  const close = () => { d.close(); d.remove(); };
+  $('.dlg-close', d).onclick = close;
+  d.addEventListener('click', e => { if (e.target === d) close(); });
+  d.addEventListener('close', () => d.remove());
+  d.showModal();
+}
+
+/* =========================================================
+   VIEW: PASANG / EDIT LOWONGAN
+   ========================================================= */
+function viewPasang(el, param) {
+  const editing = param ? DB.job(param) : null;
+  if (param && (!editing || editing.companyId !== me().companyId)) { toast('Lowongan tidak ditemukan'); return Dash.go('lowongan'); }
+  const m = DB.master(), j = editing || {};
+  const toDateInput = d => new Date(d).toISOString().slice(0, 10);
+  const minDate = toDateInput(Date.now() + 86400000);
+  const defClose = toDateInput(Date.now() + 30 * 86400000);
+  $('#pageTitle').textContent = editing ? 'Edit lowongan' : 'Pasang lowongan';
+
+  const opts = (list, val) => list.map(v => `<option ${v === val ? 'selected' : ''}>${esc(v)}</option>`).join('');
+  el.innerHTML = `
+    <div class="view-head"><div>
+      <h2>${editing ? 'Edit lowongan' : 'Pasang lowongan baru'}</h2>
+      <p>Tulis syarat jurusan, IPK, dan gaji dengan jelas. Lowongan ditinjau admin sebelum tayang.</p>
+    </div></div>
+    ${editing && editing.status === 'active' ? `<div class="callout info">${ICON.info}<div>Perubahan pada lowongan yang sedang tayang akan <strong style="display:inline">ditinjau ulang</strong> oleh admin. Selama ditinjau, lowongan tidak tampil di situs.</div></div>` : ''}
+    ${editing && editing.status === 'rejected' ? `<div class="callout danger">${ICON.alert}<div><strong>Catatan admin</strong>${esc(editing.rejectReason || 'Tidak ada catatan.')}</div></div>` : ''}
+
+    <form class="card card-pad form" id="jobForm" novalidate>
+      <div class="form-grid">
+        <div class="f full"><label for="fTitle">Nama posisi</label><input class="input" id="fTitle" value="${esc(j.title || '')}" placeholder="mis. Junior Web Developer" maxlength="80"><p class="err" id="fTitleErr"></p></div>
+        <div class="f"><label for="fKat">Kategori</label><select class="select" id="fKat">${opts(m.categories, j.kategori)}</select></div>
+        <div class="f"><label for="fLevel">Tingkat pengalaman</label><select class="select" id="fLevel">${opts(m.levels, j.level)}</select></div>
+        <div class="f"><span class="lbl" id="modeLbl">Sistem kerja</span>
+          <div class="pick" role="radiogroup" aria-labelledby="modeLbl">${m.modes.map(x => `<label><input type="radio" name="mode" value="${x}" ${(j.mode || 'On-site') === x ? 'checked' : ''}><span>${x}</span></label>`).join('')}</div></div>
+        <div class="f"><label for="fCity">Kota penempatan</label><input class="input" id="fCity" value="${esc(j.city && j.city !== 'Remote' ? j.city : (company().city !== 'Remote' ? company().city : ''))}" placeholder="mis. Jakarta"><p class="err" id="fCityErr"></p></div>
+        <div class="f"><label for="fGMin">Gaji per bulan (juta rupiah)</label>
+          <div class="input-group"><input class="input" id="fGMin" type="number" step="0.5" min="0" value="${j.gajiMin ?? ''}" placeholder="Min" aria-label="Gaji minimum"><span>–</span><input class="input" id="fGMax" type="number" step="0.5" min="0" value="${j.gajiMax ?? ''}" placeholder="Maks" aria-label="Gaji maksimum"></div>
+          <p class="err" id="fGMinErr"></p><span class="hint">Kisaran gaji wajib diisi. Ini nilai utama KarirMaju.</span></div>
+        <div class="f"><label for="fIpk">IPK minimal</label><input class="input" id="fIpk" type="number" step="0.01" min="0" max="4" value="${j.ipk ?? '3.00'}"><p class="err" id="fIpkErr"></p></div>
+        <div class="f full"><span class="lbl" id="majLbl">Jurusan yang diterima</span>
+          <div class="pick" role="group" aria-labelledby="majLbl" id="fMajors">${m.majors.map(x => `<label><input type="checkbox" value="${esc(x)}" ${(j.jurusan || []).includes(x) ? 'checked' : ''}><span>${esc(x)}</span></label>`).join('')}</div>
+          <p class="err" id="fMajorsErr"></p></div>
+        <div class="f full"><label for="fDesc">Deskripsi pekerjaan</label><textarea class="textarea" id="fDesc" placeholder="Apa yang akan dikerjakan dan dengan siapa?">${esc(j.desc || '')}</textarea><p class="err" id="fDescErr"></p></div>
+        <div class="f full"><label for="fReq">Persyaratan</label><textarea class="textarea" id="fReq" placeholder="Satu persyaratan per baris">${esc((j.syarat || []).join('\n'))}</textarea><span class="hint">Tulis satu persyaratan per baris.</span><p class="err" id="fReqErr"></p></div>
+        <div class="f full"><label for="fSkills">Skill yang dibutuhkan</label><input class="input" id="fSkills" placeholder="mis. Excel, Komunikasi, SQL" value="${esc((j.skills || []).join(', '))}"><span class="hint">Pisahkan dengan koma. Maksimal 10 skill.</span><p class="err" id="fSkillsErr"></p></div>
+        <div class="f full"><label for="fBenefits">Benefit</label><textarea class="textarea" id="fBenefits" placeholder="Satu benefit per baris, mis. BPJS Kesehatan">${esc((j.benefits || []).join('\n'))}</textarea><span class="hint">Tulis satu benefit per baris.</span><p class="err" id="fBenefitsErr"></p></div>
+        <div class="f"><label for="fUrl">Situs karier <span style="font-weight:400;color:var(--muted)">(opsional)</span></label><input class="input" id="fUrl" type="url" value="${esc(j.applyUrl || '')}" placeholder="https://karier.perusahaan.com/…"><span class="hint">Lamaran masuk ke menu Pelamar. Tautan ini hanya informasi tambahan.</span><p class="err" id="fUrlErr"></p></div>
+        <div class="f"><label for="fClose">Batas lamaran</label><input class="input" id="fClose" type="date" min="${minDate}" value="${j.closesAt ? toDateInput(j.closesAt) : defClose}"><p class="err" id="fCloseErr"></p></div>
+      </div>
+      <div class="form-actions">
+        <a href="#lowongan" class="btn btn-ghost">Batal</a>
+        <button type="submit" class="btn btn-navy">${editing ? 'Simpan & ajukan ulang' : 'Ajukan lowongan'}</button>
+      </div>
+    </form>`;
+
+  const form = $('#jobForm');
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    $$('[aria-invalid]', form).forEach(x => x.removeAttribute('aria-invalid'));
+    $$('.err', form).forEach(x => x.textContent = '');
+    const bad = [];
+    const err = (id, msg) => { const i = $('#' + id); i.setAttribute('aria-invalid', 'true'); $('#' + id + 'Err').textContent = msg; bad.push(i); };
+    const mode = $('input[name="mode"]:checked', form).value;
+    const v = {
+      title: $('#fTitle').value.trim(), kategori: $('#fKat').value, level: $('#fLevel').value, mode,
+      city: mode === 'Remote' ? 'Remote' : $('#fCity').value.trim(),
+      gajiMin: parseFloat($('#fGMin').value), gajiMax: parseFloat($('#fGMax').value),
+      ipk: parseFloat($('#fIpk').value),
+      jurusan: $$('#fMajors input:checked').map(x => x.value),
+      desc: $('#fDesc').value.trim(),
+      syarat: $('#fReq').value.split('\n').map(s => s.trim()).filter(Boolean),
+      skills: [...new Set($('#fSkills').value.split(',').map(s => s.trim()).filter(Boolean))],
+      benefits: $('#fBenefits').value.split('\n').map(s => s.trim()).filter(Boolean),
+      applyUrl: $('#fUrl').value.trim(),
+      closesAt: $('#fClose').value
+    };
+    if (v.title.length < 4) err('fTitle', 'Nama posisi minimal 4 karakter.');
+    if (mode !== 'Remote' && !v.city) err('fCity', 'Isi kota penempatan.');
+    if (!(v.gajiMin > 0) || !(v.gajiMax > 0)) err('fGMin', 'Isi gaji minimum dan maksimum.');
+    else if (v.gajiMax < v.gajiMin) err('fGMin', 'Gaji maksimum harus lebih besar dari minimum.');
+    if (!(v.ipk >= 0 && v.ipk <= 4)) err('fIpk', 'IPK harus antara 0 dan 4.');
+    if (!v.jurusan.length) { $('#fMajorsErr').textContent = 'Pilih minimal satu jurusan.'; bad.push($('#fMajors input')); }
+    if (v.desc.length < 20) err('fDesc', 'Deskripsi minimal 20 karakter.');
+    if (!v.syarat.length) err('fReq', 'Tulis minimal satu persyaratan.');
+    if (!v.skills.length) err('fSkills', 'Tulis minimal satu skill.');
+    else if (v.skills.length > 10) err('fSkills', 'Maksimal 10 skill.');
+    if (!v.benefits.length) err('fBenefits', 'Tulis minimal satu benefit.');
+    if (v.applyUrl && !/^https?:\/\/\S+\.\S+/.test(v.applyUrl)) err('fUrl', 'Tautan harus diawali https://');
+    if (!v.closesAt || new Date(v.closesAt) <= new Date()) err('fClose', 'Batas lamaran harus setelah hari ini.');
+    if (bad.length) { bad[0].focus(); return; }
+
+    v.closesAt = new Date(v.closesAt + 'T23:59:00').toISOString();
+    if (editing) {
+      DB.updateJob(editing.id, { ...v, status:'pending', approved:false, rejectReason:'' });
+      toast('Perubahan disimpan dan diajukan ke admin');
+    } else {
+      DB.createJob({ ...v, companyId: me().companyId });
+      toast('Lowongan diajukan. Admin akan meninjaunya.');
+    }
+    jobFilter = 'pending';
+    Dash.refreshChrome(); Dash.go('lowongan');
+  });
+}
+
+/* =========================================================
+   VIEW: PELAMAR — lamaran yang dikirim pencari kerja dari situs
+   ========================================================= */
+const myApps = () => DB.applicationsOf(me().companyId).filter(a => a.status !== 'withdrawn')
+  .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+const STATUS_FLOW = [
+  ['reviewed', 'Ditinjau', 'CV sedang dibaca'],
+  ['interview', 'Wawancara', 'Undang ke tahap wawancara'],
+  ['accepted', 'Diterima', 'Lolos seleksi'],
+  ['rejected', 'Tidak lolos', 'Belum sesuai kebutuhan']
+];
+let appFilter = 'all', appJob = '', appQuery = '';
+
+function viewPelamar(el, param) {
+  if (param) appFilter = param;
+  const apps = myApps();
+  const jobsWithApps = [...new Map(apps.map(a => [a.jobId, a.jobTitle])).entries()];
+  if (appJob && !jobsWithApps.some(([id]) => String(id) === appJob)) appJob = '';
+  const groups = [['all','Semua'],['sent','Baru'],['reviewed','Ditinjau'],['interview','Wawancara'],['accepted','Diterima'],['rejected','Tidak lolos']];
+  const inJob = a => !appJob || String(a.jobId) === appJob;
+  const countOf = s => apps.filter(a => inJob(a) && (s === 'all' || a.status === s)).length;
+
+  el.innerHTML = `
+    <div class="view-head"><div><h2>Pelamar</h2><p>Lamaran yang dikirim pencari kerja lewat tombol “Lamar” di KarirMaju. Status yang kamu pilih langsung terlihat oleh pelamar.</p></div></div>
+    <section class="card">
+      <div class="list-tools">
+        <div class="seg" role="group" aria-label="Filter status lamaran">${groups.map(([k, l]) =>
+          `<button type="button" data-f="${k}" aria-pressed="${appFilter === k}">${l} <span class="n">${countOf(k)}</span></button>`).join('')}</div>
+        <select class="select" id="appJob" aria-label="Filter lowongan" style="max-width:240px">
+          <option value="">Semua lowongan</option>
+          ${jobsWithApps.map(([id, t]) => `<option value="${id}" ${String(id) === appJob ? 'selected' : ''}>${esc(t)}</option>`).join('')}
+        </select>
+        <label class="search">${ICON.search}<span class="sr-only">Cari pelamar</span><input type="search" id="aq" placeholder="Cari nama atau jurusan…" value="${esc(appQuery)}"></label>
+      </div>
+      <div class="table-wrap" id="appTable"></div>
+    </section>`;
+
+  const draw = () => {
+    const q = appQuery.toLowerCase();
+    const list = apps.filter(a => inJob(a) && (appFilter === 'all' || a.status === appFilter)
+      && (!q || (a.name + ' ' + a.jurusan).toLowerCase().includes(q)));
+    $('#appTable').innerHTML = list.length ? `<table class="responsive">
+      <thead><tr><th>Pelamar</th><th>Posisi</th><th>Pendidikan</th><th>Dikirim</th><th>Status</th><th><span class="sr-only">Aksi</span></th></tr></thead>
+      <tbody>${list.map(a => {
+        const j = DB.job(a.jobId);
+        const ipkLow = j && a.ipk != null && a.ipk < j.ipk;
+        const majorOff = j && a.jurusan && !j.jurusan.includes(a.jurusan);
+        return `<tr class="${a.status === 'sent' ? 'is-new' : ''}">
+          <td><div class="who"><span class="av round">${esc(fmt.initials(a.name))}</span><div>
+            <button type="button" class="t-title" data-act="open" data-id="${esc(a.id)}" style="text-align:left">${a.status === 'sent' ? '<span class="new-dot" aria-hidden="true"></span>' : ''}${esc(a.name)}</button>
+            <span class="t-sub">${esc(a.email)}</span></div></div></td>
+          <td data-label="Posisi">${esc(a.jobTitle)}</td>
+          <td data-label="Pendidikan">${esc(a.jurusan || '–')}<span class="t-sub">IPK ${fmt.ipk(a.ipk)}${ipkLow ? ' · <span style="color:var(--red-700)">di bawah syarat</span>' : ''}${majorOff ? ' · jurusan lain' : ''}</span></td>
+          <td data-label="Dikirim">${fmt.date(a.createdAt)}<span class="t-sub">${fmt.ago(a.createdAt)}</span></td>
+          <td data-label="Status">${badge('app', a.status)}</td>
+          <td><div class="row-actions"><button class="btn btn-ghost btn-sm" data-act="open" data-id="${esc(a.id)}">Lihat lamaran</button></div></td>
+        </tr>`; }).join('')}</tbody></table>`
+      : `<div class="empty"><strong>${apps.length ? 'Tidak ada pelamar di filter ini' : 'Belum ada pelamar'}</strong>${apps.length ? 'Coba ubah filter atau kata kunci.' : 'Lamaran muncul di sini begitu pencari kerja menekan “Lamar” pada lowongan yang sedang tayang.'}</div>`;
+  };
+  draw();
+
+  $('.seg', el).addEventListener('click', e => {
+    const b = e.target.closest('[data-f]'); if (!b) return;
+    appFilter = b.dataset.f; $$('.seg button', el).forEach(x => x.setAttribute('aria-pressed', x === b)); draw();
+  });
+  $('#appJob').addEventListener('change', e => { appJob = e.target.value; Dash.refresh(); });
+  $('#aq').addEventListener('input', e => { appQuery = e.target.value; draw(); });
+  $('#appTable').addEventListener('click', e => {
+    const b = e.target.closest('[data-act="open"]'); if (b) openApplication(b.dataset.id);
+  });
+}
+
+/* Detail lamaran + ubah status */
+function openApplication(id) {
+  const a = DB.applications().find(x => x.id === id); if (!a) return;
+  // Dibuka pertama kali → otomatis "Ditinjau", supaya pelamar tahu lamarannya sudah dibaca
+  if (a.status === 'sent') { DB.updateApplication(a.id, { status:'reviewed' }); Dash.refreshChrome(); }
+  const j = DB.job(a.jobId);
+  const wa = a.phone.replace(/^0/, '62').replace(/^\+/, '');
+  const d = document.createElement('dialog');
+  d.innerHTML = `<form class="dlg" method="dialog" novalidate>
+    <button class="dlg-close" type="button" aria-label="Tutup">${ICON.x}</button>
+    <div class="who" style="margin-bottom:6px"><span class="av round" style="width:48px;height:48px">${esc(fmt.initials(a.name))}</span>
+      <div><h2 style="margin:0">${esc(a.name)}</h2><span class="t-sub" style="color:var(--muted);font-size:.84rem">Melamar ${esc(a.jobTitle)} · ${fmt.date(a.createdAt)}</span></div></div>
+    <div class="app-contact">
+      <a href="mailto:${esc(a.email)}?subject=${encodeURIComponent('Lamaran ' + a.jobTitle + ' - ' + company().name)}">${ICON.mail}${esc(a.email)}</a>
+      <a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">${ICON.phone}${esc(a.phone)}</a>
+      ${a.cvUrl ? `<a href="${esc(a.cvUrl)}" target="_blank" rel="noopener noreferrer">${ICON.click}Buka CV</a>` : ''}
+    </div>
+    <h3 class="dlg-label">Pendidikan</h3>
+    <div class="kv">
+      <span>Jurusan</span><b>${esc(a.jurusan || '–')}${j && a.jurusan && !j.jurusan.includes(a.jurusan) ? ' <span class="badge b-pending">di luar syarat</span>' : ''}</b>
+      <span>IPK</span><b>${fmt.ipk(a.ipk)}${j ? ` <span class="t-sub" style="display:inline;color:var(--muted);font-weight:500">(syarat ${fmt.ipk(j.ipk)})</span>` : ''}</b>
+    </div>
+    <h3 class="dlg-label">Surat lamaran</h3>
+    <div class="letter">${esc(a.letter)}</div>
+    <h3 class="dlg-label" id="stLbl">Status lamaran</h3>
+    <div class="status-pick" role="radiogroup" aria-labelledby="stLbl">${STATUS_FLOW.map(([k, l, s]) =>
+      `<label><input type="radio" name="st" value="${k}" ${(a.status === 'sent' ? 'reviewed' : a.status) === k ? 'checked' : ''}><span>${l}<small>${s}</small></span></label>`).join('')}</div>
+    <div class="f" style="margin-top:14px"><label for="stNote">Pesan untuk pelamar <span style="font-weight:400;color:var(--muted)">(opsional, terlihat oleh pelamar)</span></label>
+      <textarea class="textarea" id="stNote" maxlength="500" placeholder="mis. Kami mengundang Anda wawancara online pada Senin pukul 10.00 WIB.">${esc(a.note || '')}</textarea></div>
+    <div class="form-actions" style="margin-top:18px">
+      <button type="button" class="btn btn-ghost" value="no">Tutup</button>
+      <button type="submit" class="btn btn-navy">Simpan & kabari pelamar</button>
+    </div>
+  </form>`;
+  document.body.append(d);
+  const close = () => { d.close(); d.remove(); Dash.refresh(); };
+  $('.dlg-close', d).onclick = close;
+  $('[value="no"]', d).onclick = close;
+  d.addEventListener('click', e => { if (e.target === d) close(); });
+  d.addEventListener('cancel', e => { e.preventDefault(); close(); });
+  $('form', d).addEventListener('submit', e => {
+    e.preventDefault();
+    const status = $('input[name="st"]:checked', d).value, note = $('#stNote', d).value.trim();
+    DB.updateApplication(a.id, { status, note });
+    toast(`Status ${a.name} diubah menjadi “${Dash.STATUS.app[status]}”`);
+    close();
+  });
+  d.showModal();
+}
+
+/* =========================================================
+   VIEW: PROFIL PERUSAHAAN
+   ========================================================= */
+function viewProfil(el) {
+  const c = company(), u = me();
+  el.innerHTML = `
+    <div class="view-head"><div><h2>Profil perusahaan</h2><p>Informasi ini tampil bersama lowonganmu dan dipakai admin untuk verifikasi.</p></div>
+      ${c.verified ? `<span class="badge b-active">${'Terverifikasi'}</span>` : badge('company', c.status)}</div>
+    <div class="grid-2">
+      <form class="card card-pad form" id="coForm" novalidate>
+        <div class="who" style="margin-bottom:4px"><span class="av" style="width:52px;height:52px;border-radius:14px;font-size:1.1rem">${esc(fmt.initials(c.name))}</span>
+          <div><strong style="font-size:1rem">${esc(c.name)}</strong><span class="t-sub" style="font-size:.78rem;color:var(--muted);display:block">Bergabung ${fmt.date(c.createdAt)}</span></div></div>
+        <div class="form-grid">
+          <div class="f full"><label for="cName">Nama perusahaan</label><input class="input" id="cName" value="${esc(c.name)}"><p class="err" id="cNameErr"></p></div>
+          <div class="f full"><label for="cTag">Tagline</label><input class="input" id="cTag" value="${esc(c.tagline || '')}" maxlength="60" placeholder="mis. Aplikasi kasir & stok untuk UMKM">
+            <span class="hint">Kalimat singkat (maks. 60 karakter) yang tampil di kartu perusahaan pada beranda.</span></div>
+          <div class="f"><label for="cInd">Industri</label><input class="input" id="cInd" value="${esc(c.industry)}" placeholder="mis. Teknologi"></div>
+          <div class="f"><label for="cCity">Kota kantor pusat</label><input class="input" id="cCity" value="${esc(c.city)}"></div>
+          <div class="f full"><label for="cWeb">Situs web</label><input class="input" id="cWeb" type="url" value="${esc(c.website)}" placeholder="https://…"></div>
+          <div class="f full"><label for="cAbout">Tentang perusahaan</label><textarea class="textarea" id="cAbout" placeholder="Ceritakan singkat tentang perusahaan dan budaya kerjanya.">${esc(c.about)}</textarea></div>
+        </div>
+        <div class="form-actions"><button class="btn btn-navy" type="submit">Simpan profil</button></div>
+      </form>
+
+      <div style="display:grid;gap:18px;align-content:start">
+        <section class="card card-pad">
+          <h3 style="font-size:1.05rem;margin-bottom:14px">Akun perekrut</h3>
+          <form class="form" id="uForm" novalidate>
+            <div class="f"><label for="uName">Nama penanggung jawab</label><input class="input" id="uName" value="${esc(u.name)}"><p class="err" id="uNameErr"></p></div>
+            <div class="f"><span class="lbl">Email</span><p style="font-size:.88rem">${esc(u.email)}</p></div>
+            <div class="form-actions"><button class="btn btn-ghost btn-sm" type="submit">Simpan</button></div>
+          </form>
+        </section>
+        <section class="card card-pad">
+          <h3 style="font-size:1.05rem;margin-bottom:10px">Status verifikasi</h3>
+          <p style="font-size:.86rem;color:var(--muted)">${c.verified
+            ? 'Perusahaanmu sudah diverifikasi admin. Lowongan yang disetujui langsung tayang di situs.'
+            : 'Admin memeriksa nama, situs web, dan deskripsi perusahaan. Profil yang lengkap mempercepat verifikasi.'}</p>
+        </section>
+      </div>
+    </div>`;
+
+  $('#coForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = $('#cName').value.trim();
+    $('#cNameErr').textContent = ''; $('#cName').removeAttribute('aria-invalid');
+    if (name.length < 3) { $('#cName').setAttribute('aria-invalid', 'true'); $('#cNameErr').textContent = 'Nama perusahaan minimal 3 karakter.'; return $('#cName').focus(); }
+    DB.updateCompany(c.id, { name, tagline: $('#cTag').value.trim().slice(0, 60), industry: $('#cInd').value.trim(), city: $('#cCity').value.trim(), website: $('#cWeb').value.trim(), about: $('#cAbout').value.trim() });
+    toast('Profil perusahaan disimpan'); Dash.refresh();
+  });
+  $('#uForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = $('#uName').value.trim();
+    if (name.length < 3) { $('#uName').setAttribute('aria-invalid', 'true'); $('#uNameErr').textContent = 'Nama minimal 3 karakter.'; return; }
+    DB.updateUser(u.id, { name }); toast('Akun disimpan'); Dash.refresh();
+  });
+}
+
+/* Notifikasi pelamar baru (realtime dari situs) */
+let knownApps = null;
+const newApps = () => { const m = DB.me(); return m && m.role === 'company' ? DB.applicationsOf(m.companyId).filter(a => a.status === 'sent') : []; };
+DB.ready.then(() => { knownApps = new Set(newApps().map(a => a.id)); });
+DB.onChange(() => {
+  if (!knownApps) return;
+  const list = newApps();
+  list.filter(a => !knownApps.has(a.id)).forEach(a => toast(`Pelamar baru: ${a.name} untuk ${a.jobTitle}`));
+  knownApps = new Set(list.map(a => a.id));
+});
+
+/* =========================================================
+   MULAI
+   ========================================================= */
+Dash.start({
+  role: 'company',
+  roleTag: 'PERUSAHAAN',
+  demoUserId: 'u-c1',
+  titleSuffix: 'KarirMaju untuk Perusahaan',
+  userSub: u => (DB.company(u.companyId) || {}).name || u.email,
+  nav: [
+    { section: 'MENU' },
+    { id:'ringkasan', label:'Ringkasan', icon:'home', title:'Ringkasan' },
+    { id:'lowongan', label:'Lowongan saya', icon:'briefcase',
+      badge: () => DB.jobsOf(DB.me().companyId).filter(j => j.status === 'rejected').length },
+    { id:'pelamar', label:'Pelamar', icon:'inbox',
+      badge: () => DB.applicationsOf(DB.me().companyId).filter(a => a.status === 'sent').length },
+    { id:'pasang', label:'Pasang lowongan', icon:'plus' },
+    { section: 'AKUN' },
+    { id:'profil', label:'Profil perusahaan', icon:'building' }
+  ],
+  render(id, el, param) {
+    ({ ringkasan: viewRingkasan, lowongan: viewLowongan, pelamar: viewPelamar, pasang: viewPasang, profil: viewProfil })[id](el, param);
+  }
+});
+</script>
+</body>
+</html>
